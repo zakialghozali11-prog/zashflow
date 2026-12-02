@@ -139,7 +139,7 @@
     ppa: { label: 'PPA', icon: 'users' },
     les: { label: 'Tutoring', icon: 'pen' },
     vibe: { label: 'Daily Routine', icon: 'code' },
-    custom: { label: 'Activity', icon: 'sparkle' }
+    custom: { label: 'Activity', icon: 'target' }
   };
   const CATS = {
     in: ['Allowance', 'Savings', 'Gift', 'Bonus', 'Sales', 'Opening Balance', 'Other'],
@@ -414,7 +414,7 @@
     const wrap = $('#toasts');
     const el = document.createElement('div');
     el.className = `toast t-${type}`;
-    const ic = type === 'success' ? 'check' : type === 'error' ? 'x' : type === 'warn' ? 'bolt' : 'sparkle';
+    const ic = type === 'success' ? 'check' : type === 'error' ? 'x' : type === 'warn' ? 'bolt' : 'bell';
     el.innerHTML = `<span class="toast-ico">${icon(ic)}</span><span class="toast-msg">${esc(msg)}</span>${action ? `<button class="toast-act" type="button">${esc(action)}</button>` : ''}`;
     wrap.appendChild(el);
     while (wrap.children.length > 3) wrap.firstElementChild.remove();
@@ -1829,13 +1829,13 @@
   function renderLiveClock(now = nowDate()) {
     const t = timeWIB(now);
     const ti = todayIdx(now);
-    bind('liveClockTop', `${dayShort(now)}, ${dateShort(now)} · ${t} WIB`);
+    bind('liveClockTop', `${dayShort(now)}, ${dateShort(now)} · ${hmWIB(now)} WIB`);
     bind('liveClockMob', `${hmWIB(now)} WIB`);
-    bind('liveClockTime', `${t} WIB`);
-    bind('todayLabel', `${dateLong(now)} · ${t} WIB`);
+    bind('liveClockTime', `${hmWIB(now)} WIB`);
+    bind('todayLabel', `${dateLong(now)}`);
     if (state.schedDay === ti && $('#daySub')) {
       const cnt = state.schedule[ti].length;
-      $('#daySub').textContent = `${cnt} ${cnt === 1 ? 'activity' : 'activities'} · ${dateLong(now)} · ${t} WIB`;
+      $('#daySub').textContent = `${cnt} ${cnt === 1 ? 'activity' : 'activities'} · ${dateLong(now)}`;
     }
     syncTodayRollover(now);
     const mk = t.slice(0, 5);
@@ -3002,7 +3002,7 @@
     document.addEventListener('keydown', unlockLesAudio, { passive: true });
     initReminderWorker();
     renderLesReminderCard();
-    $('#lesRemindToggle')?.addEventListener('click', () => {
+    $('#lesRemindToggle')?.addEventListener('click', async () => {
       state.lesRemind = !state.lesRemind;
       store.set(uKey('lesRemind'), state.lesRemind);
       if (!state.lesRemind) {
@@ -3015,6 +3015,10 @@
         autoEnableBackgroundPush();
       }
       scheduleSWStateSync();
+      if (state.lesRemind && getNotifPerm() !== 'granted') {
+        await requestLesNotifPermission();
+        return;
+      }
       toast(state.lesRemind ? 'Schedule reminders enabled.' : 'Schedule reminders paused.', { type: state.lesRemind ? 'success' : 'info' });
     });
     $('#lesSoundBtn')?.addEventListener('click', () => {
@@ -3341,7 +3345,7 @@
       btn.classList.toggle('btn-pink', isN);
       btn.classList.toggle('btn-blue-fixed', !isN);
       const sp = btn.querySelector('span');
-      if (sp) sp.textContent = isN ? 'Install Niza Edition (Pink)' : 'Install Zaki Edition (Blue)';
+      if (sp) sp.textContent = isN ? 'Download Niza APK' : 'Download Zaki APK';
     }
     const word = $('#installIconWord');
     if (word) word.textContent = isN ? 'the pink ZashFlow icon' : 'the blue ZashFlow icon';
@@ -3373,9 +3377,9 @@
     let body;
     if (isStandalone()) {
       body = `<div class="install-ok">${icon('check')}ZashFlow is installed and running in app mode.</div>${feats}${note}`;
-    } else if (deferredPrompt) {
+    } else if (!isIOS()) {
       const btnCls = isN ? 'btn-pink' : 'btn-blue-fixed';
-      const btnTxt = isN ? 'Install Niza Edition (Pink)' : 'Install Zaki Edition (Blue)';
+      const btnTxt = isN ? 'Download Niza APK' : 'Download Zaki APK';
       body = `${editions}${feats}<button class="btn ${btnCls} btn-block btn-lg ripple" type="button" id="installNow">${icon('download')}<span>${btnTxt}</span></button>${note}`;
     } else if (isIOS()) {
       body = `${editions}<div class="steps">
@@ -3397,7 +3401,9 @@
 
   function initInstall() {
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault(); deferredPrompt = e;
+      e.preventDefault(); // PWA/WebAPK install suppressed: native APK only
+      return;
+      deferredPrompt = e;
       document.documentElement.classList.add('can-install');
       if (!$('#installModal').hidden) openInstall(installEdition);
     });
@@ -3432,7 +3438,14 @@
         }
         return;
       }
-      if (!e.target.closest('#installNow') || !deferredPrompt) return;
+      if (!e.target.closest('#installNow')) return;
+      {
+        const apk = 'https://github.com/zakialghozali11-prog/zashflow/releases/latest/download/' + (installEdition === 'niza' ? 'ZashFlow-Niza.apk' : 'ZashFlow.apk');
+        toast('Downloading APK. Open the file to install.', { type: 'success' });
+        window.location.assign(apk);
+        closeModal('installModal');
+        return;
+      }
       deferredPrompt.prompt();
       try {
         const { outcome } = await deferredPrompt.userChoice;
@@ -4509,202 +4522,17 @@
   /* =========================================================
      NOTIFICATION SETUP & DIAGNOSTICS + INIT
      ========================================================= */
-  let floatTest5sTimer = 0;
-  async function triggerFiveSecondFloatingTest() {
-    unlockLesAudio();
-    const m = notifMgr();
-    const uName = USERS[state.user].name;
-    const title = 'ZashFlow';
-    const body = 'Floating notifications are active.';
 
-    if (m && typeof m.scheduleFiveSecondFloatingTest === 'function') {
-      const res = await m.scheduleFiveSecondFloatingTest({
-        user: state.user,
-        userName: uName,
-        title,
-        body,
-        silent: !state.lesSound,
-        apiBaseUrl: getPushServerUrl()
-      });
-      if (!res?.ok) {
-        toast('Allow notifications first to test floating alerts.', { type: 'warn', timeout: 4800 });
-        refreshNotifSetupUI();
-        return;
-      }
-      if (res.mode === 'web_fallback_5s') {
-        if (getNotifPerm() === 'default' && typeof Notification?.requestPermission === 'function') {
-          await Notification.requestPermission().catch(() => {});
-          renderLesReminderCard();
-        }
-        if (getNotifPerm() !== 'granted') {
-          toast('Allow browser notifications first to run the test alert.', { type: 'warn', timeout: 4800 });
-          refreshNotifSetupUI();
-          return;
-        }
-        clearTimeout(floatTest5sTimer);
-        floatTest5sTimer = setTimeout(() => {
-          sendLesNotification(title, body, {
-            tag: `zashflow-float-5s-${state.user}`,
-            kind: 'pre',
-            osTitle: title
-          });
-        }, 5000);
-      }
-    } else {
-      clearTimeout(floatTest5sTimer);
-      floatTest5sTimer = setTimeout(() => {
-        sendLesNotification(title, body, {
-          tag: `zashflow-float-5s-${state.user}`,
-          kind: 'pre',
-          osTitle: title
-        });
-      }, 5000);
-    }
-
-    toast('Minimize or lock your phone now.', { type: 'success', timeout: 5200 });
-  }
-
-  async function refreshNotifSetupUI(preloaded = null) {
-    const m = notifMgr();
-    const r = preloaded || (m && typeof m.checkReadiness === 'function'
-      ? await m.checkReadiness().catch(() => null)
-      : {
-        permissionStatus: getNotifPerm(),
-        channelImportance: getNotifPerm() === 'granted' ? 5 : 0,
-        isBatteryUnrestricted: true,
-        platform: 'web',
-        isNative: false
-      });
-    if (!r) return null;
-
-    const isGranted = r.permissionStatus === 'granted';
-    const isHighChan = Number(r.channelImportance || 0) >= 4;
-    const isBattOk = r.isBatteryUnrestricted !== false;
-    const isAllReady = isGranted && isHighChan && (r.platform !== 'android' || isBattOk);
-
-    const setBadge = $('#setNotifStatusBadge');
-    if (setBadge) {
-      setBadge.textContent = isAllReady ? 'Active' : 'Action Needed';
-      setBadge.className = `badge ${isAllReady ? 'badge-green' : 'badge-amber'}`;
-    }
-    const setSum = $('#setNotifSummary');
-    if (setSum) {
-      if (isAllReady) {
-        setSum.textContent = r.isNative
-          ? 'High-priority floating alerts and background delivery are active.'
-          : 'Browser notifications are active (web fallback).';
-      } else if (!isGranted) {
-        setSum.textContent = 'Notifications are not allowed yet — open Notification Setup.';
-      } else {
-        setSum.textContent = 'Enable Floating notifications and unrestricted battery delivery.';
-      }
-    }
-
-    const permEl = $('#nsPermBadge');
-    if (permEl) {
-      permEl.textContent = isGranted ? 'Active' : 'Action Needed';
-      permEl.className = `ns-pill ${isGranted ? 'ok' : (r.permissionStatus === 'denied' ? 'err' : 'warn')}`;
-    }
-    const chanEl = $('#nsChanBadge');
-    if (chanEl) {
-      chanEl.textContent = isHighChan ? 'High Priority' : 'Check Settings';
-      chanEl.className = `ns-pill ${isHighChan ? 'ok' : 'warn'}`;
-    }
-    const battRow = $('#nsBatteryRow');
-    const battEl = $('#nsBattBadge');
-    if (battRow) battRow.hidden = r.platform !== 'android';
-    if (battEl) {
-      battEl.textContent = isBattOk ? 'Unrestricted' : 'Battery Restricted';
-      battEl.className = `ns-pill ${isBattOk ? 'ok' : 'warn'}`;
-    }
-
-    const ctaWrap = $('#nsPermCtaWrap');
-    if (ctaWrap) ctaWrap.hidden = isGranted || (r.platform !== 'android' && r.platform !== 'ios');
-    const andBox = $('#nsAndroidBox');
-    const iosBox = $('#nsIosBox');
-    const webBox = $('#nsWebBox');
-    if (andBox) andBox.hidden = r.platform !== 'android';
-    if (iosBox) iosBox.hidden = r.platform !== 'ios';
-    if (webBox) webBox.hidden = r.platform === 'android' || r.platform === 'ios';
-
-    const webLbl = $('#nsWebToggleLabel');
-    if (webLbl) {
-      if (!isGranted) webLbl.textContent = 'Enable Browser Notifications';
-      else webLbl.textContent = state.lesRemind ? 'Pause Browser Notifications' : 'Resume Browser Notifications';
-    }
-
+  async function refreshNotifSetupUI() {
     renderLesReminderCard();
-    return r;
-  }
-
-  async function openNotifSetupModal() {
-    await refreshNotifSetupUI();
-    openModal('notifSetupModal');
+    return null;
   }
 
   function initNotifSetupModal() {
-    $('#openNotifSetupBtn')?.addEventListener('click', () => openNotifSetupModal());
-    $('#lesSetupFloatBtn')?.addEventListener('click', () => openNotifSetupModal());
-    $('#setTestFloat5sBtn')?.addEventListener('click', () => triggerFiveSecondFloatingTest());
-    $('#nsTest5sBtn')?.addEventListener('click', () => triggerFiveSecondFloatingTest());
-    $('#nsReqPermBtn')?.addEventListener('click', async () => {
-      await requestLesNotifPermission();
-      await refreshNotifSetupUI();
-    });
-    $('#nsWebToggleBtn')?.addEventListener('click', async () => {
-      if (getNotifPerm() !== 'granted') {
-        await requestLesNotifPermission();
-      } else {
-        state.lesRemind = !state.lesRemind;
-        store.set(uKey('lesRemind'), state.lesRemind);
-        if (!state.lesRemind) {
-          stopLesChime();
-          stopReminderWorker();
-        } else {
-          checkLesReminders();
-          autoEnableBackgroundPush();
-        }
-        scheduleSWStateSync();
-        renderSchedule();
-        toast(state.lesRemind ? 'Browser notifications enabled.' : 'Browser notifications paused.', { type: state.lesRemind ? 'success' : 'info' });
-      }
-      await refreshNotifSetupUI();
-    });
-    $('#nsOpenFloatBtn')?.addEventListener('click', async () => {
-      const m = notifMgr();
-      if (m) {
-        const res = await m.openFloatingNotificationSettings();
-        if (res && res.opened === false && res.error) {
-          toast('Unable to open system notification settings.', { type: 'warn' });
-          return;
-        }
-      }
-      toast('Enable Floating notifications (or Pop on screen) and sound.', { type: 'info', timeout: 5200 });
-    });
-    $('#nsOpenBatteryBtn')?.addEventListener('click', async () => {
-      const m = notifMgr();
-      if (m) {
-        const res = await m.openBatteryOptimizationSettings();
-        if (res && res.opened === false && res.error) {
-          toast('Unable to open battery optimization settings.', { type: 'warn' });
-          return;
-        }
-      }
-      toast('Select Unrestricted for on-time delivery while locked.', { type: 'info', timeout: 5200 });
-    });
-    $('#nsOpenIosSettingsBtn')?.addEventListener('click', async () => {
-      const m = notifMgr();
-      if (m) {
-        const res = await m.openFloatingNotificationSettings();
-        if (res && res.opened === false && res.error) {
-          toast('Unable to open iOS Settings.', { type: 'warn' });
-        }
-      }
-    });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshNotifSetupUI();
+      if (!document.hidden) renderLesReminderCard();
     });
-    window.addEventListener('focus', () => refreshNotifSetupUI());
+    window.addEventListener('focus', () => renderLesReminderCard());
   }
 
   function init() {
@@ -4758,16 +4586,7 @@
         onReadinessChange: (r) => refreshNotifSetupUI(r)
       }).then((r) => {
         refreshNotifSetupUI(r);
-        if (nm.isCapacitorNative?.() && r) {
-          if (r.permissionStatus === 'granted') syncScheduleToNative();
-          const incomplete = r.permissionStatus !== 'granted'
-            || Number(r.channelImportance || 0) < 4
-            || (r.platform === 'android' && r.isBatteryUnrestricted === false);
-          if (incomplete && !nm.hasSeenFirstLaunchSetup()) {
-            nm.markFirstLaunchSetupSeen();
-            setTimeout(() => openNotifSetupModal(), 1500);
-          }
-        }
+        if (nm.isCapacitorNative?.() && r && r.permissionStatus === 'granted') syncScheduleToNative();
       }).catch(() => {});
     } else {
       refreshNotifSetupUI();

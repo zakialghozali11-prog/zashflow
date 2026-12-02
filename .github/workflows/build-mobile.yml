@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     name: Build Capacitor Android APKs (Zaki & Niza)
@@ -87,6 +90,13 @@ jobs:
             dist-android/ZashFlow.apk
             dist-android/ZashFlow-Niza.apk
           retention-days: 90
+
+      - name: Publish APKs to latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create latest --repo "$GITHUB_REPOSITORY" --title "ZashFlow latest" --notes "Native Android builds" --latest
+          gh release upload latest dist-android/ZashFlow.apk dist-android/ZashFlow-Niza.apk --repo "$GITHUB_REPOSITORY" --clobber
 
   build-ios:
     name: Build Capacitor iOS IPAs (Niza & Zaki)

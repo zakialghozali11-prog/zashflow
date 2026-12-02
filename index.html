@@ -374,7 +374,7 @@
           <div class="stat-grid desktop-only">
             <article class="card stat stat-hero reveal">
               <span class="hw-orb" aria-hidden="true"></span>
-              <div class="stat-head"><span class="stat-ico"><svg class="ico"><use href="#i-sparkle"/></svg></span><span>Total Wealth <span data-bind="userName">Zaki</span></span></div>
+              <div class="stat-head"><span class="stat-ico"><svg class="ico"><use href="#i-wallet"/></svg></span><span>Total Wealth <span data-bind="userName">Zaki</span></span></div>
               <div class="stat-value" data-bind="total">Rp 0</div>
               <div class="stat-sub" data-bind="totalSub">Cash Rp 0 + Gold Rp 0</div>
             </article>
@@ -658,7 +658,6 @@
                 <div class="lr-text">
                   <div class="lr-head">
                     <strong>Schedule Reminders · <span data-bind="userName">Zaki</span></strong>
-                    <span class="lr-clock" title="Current WIB time"><svg class="ico"><use href="#i-clock"/></svg><span data-bind="liveClockTime">--:--:-- WIB</span></span>
                   </div>
                   <small id="lesNextText">Loading upcoming session…</small>
                 </div>
@@ -671,9 +670,7 @@
                   <option value="60">60 minutes before</option>
                 </select></span>
                 <button class="btn btn-ghost btn-sm ripple" id="lesSoundBtn" type="button" aria-pressed="true" title="Toggle notification sound"><svg class="ico"><use href="#i-volume"/></svg><span>Sound</span></button>
-                <button class="btn btn-primary btn-sm ripple" id="lesPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Enable Alerts</span></button>
-                <button class="btn btn-ghost btn-sm ripple" id="lesSetupFloatBtn" type="button" title="Notification Setup and Diagnostics"><svg class="ico"><use href="#i-sliders"/></svg><span>Notification Setup</span></button>
-                <button class="btn btn-ghost btn-sm ripple" id="lesTestBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Test Alert</span></button>
+                <button class="btn btn-ghost btn-sm ripple" id="lesTestBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Test Alert</span></button>
                 <button class="switch" id="lesRemindToggle" type="button" role="switch" aria-checked="true" aria-label="Toggle schedule reminders"><span></span></button>
               </div>
             </div>
@@ -905,25 +902,6 @@
                 </div>
               </div>
             </article>
-
-            <!-- Notification Setup -->
-            <article class="card reveal" id="setNotifSetupCard">
-              <header class="card-head">
-                <div><h3>Notification Setup</h3><p>WhatsApp-style floating alerts &amp; device diagnostics</p></div>
-                <span class="badge badge-amber" id="setNotifStatusBadge">Check Settings</span>
-              </header>
-              <div class="set-list">
-                <div class="set-row">
-                  <div class="set-info"><strong>Permissions &amp; Floating Channel</strong><small id="setNotifSummary">Ensure floating pop-up alerts and unrestricted background delivery are active</small></div>
-                  <button class="btn btn-primary btn-sm ripple" id="openNotifSetupBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Notification Setup</span></button>
-                </div>
-                <div class="set-row">
-                  <div class="set-info"><strong>Verify Floating Pop-up</strong><small>Schedule a 5-second alert, then minimize or lock your phone</small></div>
-                  <button class="btn btn-glass btn-sm ripple" id="setTestFloat5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Test Floating Alert (5s)</span></button>
-                </div>
-              </div>
-            </article>
-
             <!-- Data, Backup & Mobile App -->
             <article class="card reveal">
               <header class="card-head">
@@ -1168,77 +1146,6 @@
       </form>
     </div>
   </div>
-
-  <div class="modal" id="notifSetupModal" hidden role="dialog" aria-modal="true" aria-label="Notification Setup">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-panel notif-setup-panel">
-      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
-      <header class="es-head">
-        <span class="head-ico"><svg class="ico"><use href="#i-bell"/></svg></span>
-        <div>
-          <h3>Notification Setup</h3>
-          <p id="nsSubtitle">Live permission, floating channel &amp; background delivery diagnostics</p>
-        </div>
-      </header>
-
-      <div class="ns-status-grid" id="nsStatusGrid">
-        <div class="ns-stat-row">
-          <span>Notifications Allowed</span>
-          <strong class="ns-pill warn" id="nsPermBadge">Checking…</strong>
-        </div>
-        <div class="ns-stat-row">
-          <span>Floating Pop-up Channel</span>
-          <strong class="ns-pill warn" id="nsChanBadge">Checking…</strong>
-        </div>
-        <div class="ns-stat-row" id="nsBatteryRow">
-          <span>Background Delivery</span>
-          <strong class="ns-pill warn" id="nsBattBadge">Checking…</strong>
-        </div>
-      </div>
-
-      <div class="ns-perm-cta" id="nsPermCtaWrap" hidden>
-        <button class="btn btn-primary btn-block ripple" id="nsReqPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Allow Notifications</span></button>
-      </div>
-
-      <!-- Android Section -->
-      <div class="ns-os-box" id="nsAndroidBox" hidden>
-        <div class="ns-action-item">
-          <button class="btn btn-primary btn-block ripple" id="nsOpenFloatBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Enable Floating Notifications</span></button>
-          <p class="ns-helper">Enable Floating notifications (or Pop on screen) and sound.</p>
-        </div>
-        <div class="ns-action-item">
-          <button class="btn btn-glass btn-block ripple" id="nsOpenBatteryBtn" type="button"><svg class="ico"><use href="#i-shield"/></svg><span>Disable Battery Restrictions</span></button>
-          <p class="ns-helper">Select Unrestricted for on-time delivery while locked.</p>
-        </div>
-      </div>
-
-      <!-- iOS Section -->
-      <div class="ns-os-box" id="nsIosBox" hidden>
-        <div class="ns-action-item">
-          <button class="btn btn-primary btn-block ripple" id="nsOpenIosSettingsBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Open ZashFlow iOS Settings</span></button>
-        </div>
-        <ol class="ns-ios-steps">
-          <li><span>1</span><p><b>Notifications</b></p></li>
-          <li><span>2</span><p><b>Allow Notifications &amp; Banners</b></p></li>
-          <li><span>3</span><p><b>Banner Style: Persistent</b></p></li>
-        </ol>
-      </div>
-
-      <!-- Desktop/Web Fallback Section -->
-      <div class="ns-os-box" id="nsWebBox" hidden>
-        <p class="ns-helper">Install the native ZashFlow app for floating alerts.</p>
-        <div class="ns-action-item">
-          <button class="btn btn-primary btn-block ripple" id="nsWebToggleBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span id="nsWebToggleLabel">Enable Browser Notifications</span></button>
-        </div>
-      </div>
-
-      <div class="ns-verify-box">
-        <button class="btn btn-glass btn-block ripple" id="nsTest5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Test Floating Alert (5s)</span></button>
-        <p class="ns-helper" id="nsTestHint">Sends a high-priority test alert in 5 seconds.</p>
-      </div>
-    </div>
-  </div>
-
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script src="src/services/notificationManager.js" defer></script>
