@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_ZashFlow)
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedTheme = prefs.getString(KEY_THEME, "light") ?: "light"
         val savedUser = prefs.getString(KEY_USER, BuildConfig.APP_FLAVOR) ?: BuildConfig.APP_FLAVOR

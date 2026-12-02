@@ -6,4 +6,12 @@
         <item name="android:navigationBarColor">@color/launch_bg</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <style name="Theme.ZashFlow.Launch" parent="Theme.ZashFlow">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>
