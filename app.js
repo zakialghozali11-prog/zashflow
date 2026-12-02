@@ -2252,37 +2252,69 @@
   }
   const parseLesRange = parseScheduleWindow;
 
+  function notifMgr() {
+    return window.ZashFlowNotificationManager || null;
+  }
+
   function isNativeApp() {
     try {
+      const m = notifMgr();
+      if (m && typeof m.isNative === 'function' && m.isNative()) return true;
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return true;
       return !!(window.ZashFlowNative && typeof window.ZashFlowNative.isNative === 'function' && window.ZashFlowNative.isNative());
     } catch { return false; }
   }
   const isNativeAndroid = isNativeApp;
 
   function syncScheduleToNative() {
-    if (!isNativeAndroid() || typeof window.ZashFlowNative.syncSchedule !== 'function') return;
-    try {
-      window.ZashFlowNative.syncSchedule(JSON.stringify({
+    if (!isNativeApp()) return;
+    const m = notifMgr();
+    if (m && typeof m.syncLocalSchedule === 'function') {
+      m.syncLocalSchedule({
         user: state.user,
         userName: USERS[state.user].name,
         enabled: state.lesRemind,
         leadMin: state.lesLead,
         sound: state.lesSound,
         schedule: state.schedule
-      }));
-    } catch { /* noop */ }
+      }).catch(() => {});
+      return;
+    }
+    if (typeof window.ZashFlowNative?.syncSchedule === 'function') {
+      try {
+        window.ZashFlowNative.syncSchedule(JSON.stringify({
+          user: state.user,
+          userName: USERS[state.user].name,
+          enabled: state.lesRemind,
+          leadMin: state.lesLead,
+          sound: state.lesSound,
+          schedule: state.schedule
+        }));
+      } catch { /* noop */ }
+    }
   }
 
   function syncThemeToNative() {
-    if (!isNativeAndroid() || typeof window.ZashFlowNative.setTheme !== 'function') return;
-    try {
-      window.ZashFlowNative.setTheme(state.theme, state.user);
-    } catch { /* noop */ }
+    if (!isNativeApp()) return;
+    const m = notifMgr();
+    if (m && typeof m.syncTheme === 'function') {
+      m.syncTheme(state.theme, state.user).catch(() => {});
+      return;
+    }
+    if (typeof window.ZashFlowNative?.setTheme === 'function') {
+      try { window.ZashFlowNative.setTheme(state.theme, state.user); } catch { /* noop */ }
+    }
   }
 
   function getNotifPerm() {
-    if (isNativeAndroid() && typeof window.ZashFlowNative.getNotificationPermission === 'function') {
-      try { return String(window.ZashFlowNative.getNotificationPermission() || 'default'); } catch { /* noop */ }
+    if (isNativeApp()) {
+      const m = notifMgr();
+      if (m && typeof m.getCachedPermission === 'function') {
+        try { return String(m.getCachedPermission() || 'default'); } catch { /* noop */ }
+      }
+      if (typeof window.ZashFlowNative?.getNotificationPermission === 'function') {
+        try { return String(window.ZashFlowNative.getNotificationPermission() || 'default'); } catch { /* noop */ }
+      }
     }
     return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   }
@@ -2422,18 +2454,36 @@
   }
 
   async function sendLesNotification(title, body, { tag = 'zashflow-sched', kind = 'pre', osTitle = '', skipIfOpen = false } = {}) {
-    if (isNativeAndroid() && typeof window.ZashFlowNative.showNotification === 'function') {
+    if (isNativeApp()) {
       if (state.lesSound) playLesChime(kind);
       if (getNotifPerm() !== 'granted') return 'blocked';
       const uName = USERS[state.user].name;
       const nTitle = osTitle || `${title} • ZashFlow`;
       const nBody = body || `Pengingat jadwal ${uName}`;
-      try {
-        const ok = window.ZashFlowNative.showNotification(nTitle, nBody, tag, !state.lesSound, state.user);
-        return ok ? 'native' : 'blocked';
-      } catch {
-        return 'blocked';
+      const m = notifMgr();
+      if (m && typeof m.showImmediateNativeNotification === 'function') {
+        try {
+          const ok = await m.showImmediateNativeNotification({
+            title: nTitle,
+            body: nBody,
+            tag,
+            silent: !state.lesSound,
+            user: state.user
+          });
+          return ok ? 'native' : 'blocked';
+        } catch {
+          return 'blocked';
+        }
       }
+      if (typeof window.ZashFlowNative?.showNotification === 'function') {
+        try {
+          const ok = window.ZashFlowNative.showNotification(nTitle, nBody, tag, !state.lesSound, state.user);
+          return ok ? 'native' : 'blocked';
+        } catch {
+          return 'blocked';
+        }
+      }
+      return 'blocked';
     }
     if (getNotifPerm() !== 'granted') {
       if (state.lesSound) playLesChime(kind);
@@ -2832,8 +2882,10 @@
       toast('Nyalakan sakelar "Floating notifications" lalu kembali ke ZashFlow.', { type: 'info', timeout: 5200 });
       return;
     }
-    if (isNativeAndroid() && typeof window.ZashFlowNative.requestNotificationPermission === 'function') {
-      window.__onZashFlowNativePerm = async (res) => {
+    if (isNativeApp()) {
+      const m = notifMgr();
+      if (m && typeof m.requestPermissions === 'function') {
+        const res = await m.requestPermissions();
         if (res === 'granted') {
           if (!state.lesRemind) {
             state.lesRemind = true;
@@ -2842,6 +2894,7 @@
           store.set('notifActivatedStandalone', true);
           renderLesReminderCard();
           syncScheduleToNative();
+          refreshNotifSetupUI();
           const uName = USERS[state.user].name;
           await sendLesNotification('Pengingat Jadwal Aktif', `Semua jadwal Les ${uName} siap diingatkan ${state.lesLead} menit sebelum mulai.`, {
             tag: `zashflow-sched-enabled-${state.user}`,
@@ -2851,11 +2904,11 @@
           toast(`Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`, { type: 'success', timeout: 4200 });
         } else {
           renderLesReminderCard();
+          refreshNotifSetupUI();
           toast('Izinkan notifikasi agar pengingat mengambang muncul otomatis di HP.', { type: 'info', timeout: 4800 });
         }
-      };
-      try { window.ZashFlowNative.requestNotificationPermission(); } catch { /* noop */ }
-      return;
+        return;
+      }
     }
     const perm = getNotifPerm();
     if (perm === 'unsupported') {
@@ -3237,6 +3290,7 @@
   let lastFocus = null;
   function openModal(id) {
     const m = document.getElementById(id); if (!m) return;
+    if (m._closeTimer) { clearTimeout(m._closeTimer); m._closeTimer = 0; }
     if (!$('.modal.open')) lastFocus = document.activeElement;
     m.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('open')));
@@ -3245,12 +3299,15 @@
   function closeModal(id, instant = false) {
     closeGlassSelect();
     const m = document.getElementById(id); if (!m || m.hidden) return;
+    if (m._closeTimer) { clearTimeout(m._closeTimer); m._closeTimer = 0; }
     m.classList.remove('open');
     const done = () => {
+      m._closeTimer = 0;
+      if (m.classList.contains('open')) return;
       m.hidden = true;
       if (!$('.modal.open')) { document.body.classList.remove('modal-open'); if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch { /* noop */ } }
     };
-    if (instant) done(); else setTimeout(done, 300);
+    if (instant) done(); else m._closeTimer = setTimeout(done, 300);
   }
   const closeAllModals = () => $$('.modal.open').forEach((m) => closeModal(m.id));
 
@@ -4466,6 +4523,162 @@
   /* =========================================================
      INIT
      ========================================================= */
+  let floatTest5sTimer = 0;
+  async function triggerFiveSecondFloatingTest() {
+    unlockLesAudio();
+    const m = notifMgr();
+    const uName = USERS[state.user].name;
+    const title = 'Tes Notifikasi Melayang · ZashFlow';
+    const body = `Halo ${uName}! Pop-up melayang ZashFlow berhasil aktif di perangkat ini.`;
+
+    if (m && typeof m.scheduleFiveSecondFloatingTest === 'function') {
+      const res = await m.scheduleFiveSecondFloatingTest({
+        user: state.user,
+        userName: uName,
+        title,
+        body,
+        silent: !state.lesSound,
+        apiBaseUrl: getPushServerUrl()
+      });
+      if (!res?.ok) {
+        toast('Izinkan notifikasi terlebih dahulu agar tes pop-up melayang bisa berjalan.', { type: 'warn', timeout: 4800 });
+        refreshNotifSetupUI();
+        return;
+      }
+      if (res.mode === 'web_fallback_5s') {
+        if (getNotifPerm() === 'default' && typeof Notification?.requestPermission === 'function') {
+          await Notification.requestPermission().catch(() => {});
+          renderLesReminderCard();
+        }
+        if (getNotifPerm() !== 'granted') {
+          toast('Izinkan notifikasi browser terlebih dahulu untuk menguji pop-up melayang.', { type: 'warn', timeout: 4800 });
+          refreshNotifSetupUI();
+          return;
+        }
+        clearTimeout(floatTest5sTimer);
+        floatTest5sTimer = setTimeout(() => {
+          sendLesNotification(title, body, {
+            tag: `zashflow-float-5s-${state.user}`,
+            kind: 'pre',
+            osTitle: title
+          });
+        }, 5000);
+      }
+    } else {
+      clearTimeout(floatTest5sTimer);
+      floatTest5sTimer = setTimeout(() => {
+        sendLesNotification(title, body, {
+          tag: `zashflow-float-5s-${state.user}`,
+          kind: 'pre',
+          osTitle: title
+        });
+      }, 5000);
+    }
+
+    toast('Tutup atau minimize aplikasi sekarang untuk cek pop-up melayang (muncul dalam 5 detik)…', { type: 'success', timeout: 5200 });
+  }
+
+  async function refreshNotifSetupUI(preloaded = null) {
+    const m = notifMgr();
+    const r = preloaded || (m && typeof m.checkReadiness === 'function'
+      ? await m.checkReadiness().catch(() => null)
+      : {
+        permissionStatus: getNotifPerm(),
+        channelImportance: getNotifPerm() === 'granted' ? 5 : 0,
+        isBatteryUnrestricted: true,
+        platform: 'web',
+        isNative: false
+      });
+    if (!r) return null;
+
+    const isGranted = r.permissionStatus === 'granted';
+    const isHighChan = Number(r.channelImportance || 0) >= 4;
+    const isBattOk = r.isBatteryUnrestricted !== false;
+    const isAllReady = isGranted && isHighChan && (r.platform !== 'android' || isBattOk);
+
+    const setBadge = $('#setNotifStatusBadge');
+    if (setBadge) {
+      setBadge.textContent = isAllReady ? 'Siap Melayang' : 'Perlu Pengaturan';
+      setBadge.className = `badge ${isAllReady ? 'badge-green' : 'badge-amber'}`;
+    }
+    const setSum = $('#setNotifSummary');
+    if (setSum) {
+      if (isAllReady) {
+        setSum.textContent = r.isNative
+          ? 'Notifikasi native prioritas tinggi aktif dan siap melayang di layar.'
+          : 'Notifikasi Web Push browser aktif (fallback desktop).';
+      } else if (!isGranted) {
+        setSum.textContent = 'Izin notifikasi belum aktif — ketuk Buka Setup untuk mengaktifkan.';
+      } else {
+        setSum.textContent = 'Aktifkan Notifikasi Mengambang & matikan pembatasan baterai di pengaturan HP.';
+      }
+    }
+
+    const permEl = $('#nsPermBadge');
+    if (permEl) {
+      permEl.textContent = isGranted ? 'Aktif' : (r.permissionStatus === 'denied' ? 'Diblokir' : 'Belum Diizinkan');
+      permEl.className = `ns-pill ${isGranted ? 'ok' : (r.permissionStatus === 'denied' ? 'err' : 'warn')}`;
+    }
+    const chanEl = $('#nsChanBadge');
+    if (chanEl) {
+      chanEl.textContent = isHighChan ? 'Prioritas Tinggi (ON)' : 'Perlu Diaktifkan';
+      chanEl.className = `ns-pill ${isHighChan ? 'ok' : 'warn'}`;
+    }
+    const battRow = $('#nsBatteryRow');
+    const battEl = $('#nsBattBadge');
+    if (battRow) battRow.hidden = r.platform !== 'android';
+    if (battEl) {
+      battEl.textContent = isBattOk ? 'Tanpa Pembatasan' : 'Dibatasi Sistem';
+      battEl.className = `ns-pill ${isBattOk ? 'ok' : 'warn'}`;
+    }
+
+    const ctaWrap = $('#nsPermCtaWrap');
+    if (ctaWrap) ctaWrap.hidden = isGranted;
+    const andBox = $('#nsAndroidBox');
+    const iosBox = $('#nsIosBox');
+    const webBox = $('#nsWebBox');
+    if (andBox) andBox.hidden = r.platform !== 'android';
+    if (iosBox) iosBox.hidden = r.platform !== 'ios';
+    if (webBox) webBox.hidden = r.platform === 'android' || r.platform === 'ios';
+
+    renderLesReminderCard();
+    return r;
+  }
+
+  async function openNotifSetupModal() {
+    await refreshNotifSetupUI();
+    openModal('notifSetupModal');
+  }
+
+  function initNotifSetupModal() {
+    $('#openNotifSetupBtn')?.addEventListener('click', () => openNotifSetupModal());
+    $('#lesSetupFloatBtn')?.addEventListener('click', () => openNotifSetupModal());
+    $('#setTestFloat5sBtn')?.addEventListener('click', () => triggerFiveSecondFloatingTest());
+    $('#nsTest5sBtn')?.addEventListener('click', () => triggerFiveSecondFloatingTest());
+    $('#nsReqPermBtn')?.addEventListener('click', async () => {
+      await requestLesNotifPermission();
+      await refreshNotifSetupUI();
+    });
+    $('#nsOpenFloatBtn')?.addEventListener('click', async () => {
+      const m = notifMgr();
+      if (m) await m.openFloatingNotificationSettings();
+      toast('Aktifkan "Notifikasi Mengambang / Floating Notifications" lalu kembali ke ZashFlow.', { type: 'info', timeout: 5200 });
+    });
+    $('#nsOpenBatteryBtn')?.addEventListener('click', async () => {
+      const m = notifMgr();
+      if (m) await m.openBatteryOptimizationSettings();
+      toast('Pilih "Tanpa Pembatasan / Unrestricted" agar pengingat jadwal tepat waktu.', { type: 'info', timeout: 5200 });
+    });
+    $('#nsOpenIosSettingsBtn')?.addEventListener('click', async () => {
+      const m = notifMgr();
+      if (m) await m.openFloatingNotificationSettings();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshNotifSetupUI();
+    });
+    window.addEventListener('focus', () => refreshNotifSetupUI());
+  }
+
   function init() {
     applyDevice();
     applyTheme(state.theme, false);
@@ -4482,6 +4695,7 @@
     initNews();
     initInstall();
     initSettings();
+    initNotifSetupModal();
     initGlassSelects();
     initGlobalEvents();
     attachChartHover($('#mainChart'));
@@ -4504,6 +4718,32 @@
     registerSW();
     syncThemeToNative();
     syncScheduleToNative();
+    const nm = notifMgr();
+    if (nm && typeof nm.init === 'function') {
+      nm.init({
+        apiBaseUrl: getPushServerUrl(),
+        user: state.user,
+        userName: USERS[state.user].name,
+        schedule: state.schedule,
+        reminder: { enabled: state.lesRemind, leadMin: state.lesLead, sound: state.lesSound },
+        onNavigate: (view, user) => window.__zashflowNavigate?.(view, user),
+        onReadinessChange: (r) => refreshNotifSetupUI(r)
+      }).then((r) => {
+        refreshNotifSetupUI(r);
+        if (nm.isCapacitorNative?.() && r) {
+          if (r.permissionStatus === 'granted') syncScheduleToNative();
+          const incomplete = r.permissionStatus !== 'granted'
+            || Number(r.channelImportance || 0) < 4
+            || (r.platform === 'android' && r.isBatteryUnrestricted === false);
+          if (incomplete && !nm.hasSeenFirstLaunchSetup()) {
+            nm.markFirstLaunchSetupSeen();
+            setTimeout(() => openNotifSetupModal(), 1500);
+          }
+        }
+      }).catch(() => {});
+    } else {
+      refreshNotifSetupUI();
+    }
     window.__onZashFlowNativePerm = (res) => {
       renderLesReminderCard();
       if (res === 'granted') syncScheduleToNative();

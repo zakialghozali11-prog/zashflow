@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SBFKrXiA4YH/1qO0+UOxG9M+LuZmN7ze7yRRwzMJmHY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-e/vIwGT7NoLLNZzVtzVe+OCu6kkM7WT+H8Z2v4VPl30='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>ZashFlow</title>
   <meta name="description" content="ZashFlow — kelola arus kas pribadi, tabungan emas 24K, jadwal harian, dan pantau harga pasar real-time.">
@@ -24,6 +24,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+  <style>
+    html, body { background-color: #eef6ff; }
+    html[data-user="niza"], html[data-user="niza"] body { background-color: #ffe3f0; }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]), html:not([data-theme="light"]) body { background-color: #061121; }
+      html[data-user="niza"]:not([data-theme="light"]), html[data-user="niza"]:not([data-theme="light"]) body { background-color: #180412; }
+    }
+    html[data-theme="dark"], html[data-theme="dark"] body { background-color: #061121; }
+    html[data-user="niza"][data-theme="dark"], html[data-user="niza"][data-theme="dark"] body { background-color: #180412; }
+  </style>
   <link rel="stylesheet" href="styles.css">
 
   <script>
@@ -85,7 +95,7 @@
       var isMob = mUA || w < 1024 || (coarse && w < 1280);
       d.classList.add(isMob ? 'is-mobile' : 'is-desktop');
       d.dataset.device = isMob ? 'mobile' : 'desktop';
-      var isApp = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches)) || navigator.standalone === true || /^android-app:\/\//i.test(document.referrer || '') || !!(window.ZashFlowNative && window.ZashFlowNative.isNative && window.ZashFlowNative.isNative());
+      var isApp = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches)) || navigator.standalone === true || /^android-app:\/\//i.test(document.referrer || '') || !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) || !!(window.ZashFlowNative && window.ZashFlowNative.isNative && window.ZashFlowNative.isNative());
       if (isApp) d.classList.add('is-standalone');
       d.classList.add('js');
     })();
@@ -662,6 +672,7 @@
                 </select></span>
                 <button class="btn btn-ghost btn-sm ripple" id="lesSoundBtn" type="button" aria-pressed="true" title="Aktifkan / matikan suara notifikasi"><svg class="ico"><use href="#i-volume"/></svg><span>Suara</span></button>
                 <button class="btn btn-primary btn-sm ripple" id="lesPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Aktifkan Notif</span></button>
+                <button class="btn btn-ghost btn-sm ripple" id="lesSetupFloatBtn" type="button" title="Setup & Diagnostik Notifikasi Melayang"><svg class="ico"><use href="#i-sliders"/></svg><span>Notif Melayang</span></button>
                 <button class="btn btn-ghost btn-sm ripple" id="lesTestBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Tes Notif</span></button>
                 <button class="switch" id="lesRemindToggle" type="button" role="switch" aria-checked="true" aria-label="Aktifkan pengingat jadwal"><span></span></button>
               </div>
@@ -895,6 +906,24 @@
               </div>
             </article>
 
+            <!-- Aktifkan Notif Melayang (Floating) -->
+            <article class="card reveal" id="setNotifSetupCard">
+              <header class="card-head">
+                <div><h3>Aktifkan Notif Melayang (Floating)</h3><p>Setup notifikasi melayang ala WhatsApp &amp; diagnostik perangkat</p></div>
+                <span class="badge badge-amber" id="setNotifStatusBadge">Periksa Status</span>
+              </header>
+              <div class="set-list">
+                <div class="set-row">
+                  <div class="set-info"><strong>Izin &amp; Channel Prioritas Tinggi</strong><small id="setNotifSummary">Pastikan notifikasi melayang &amp; baterai tanpa pembatasan aktif</small></div>
+                  <button class="btn btn-primary btn-sm ripple" id="openNotifSetupBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Buka Setup</span></button>
+                </div>
+                <div class="set-row">
+                  <div class="set-info"><strong>Verifikasi Pop-Up Melayang</strong><small>Jadwalkan tes 5 detik lalu minimize aplikasi untuk cek banner</small></div>
+                  <button class="btn btn-glass btn-sm ripple" id="setTestFloat5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Tes 5 Detik</span></button>
+                </div>
+              </div>
+            </article>
+
             <!-- Data, Backup & Aplikasi HP -->
             <article class="card reveal">
               <header class="card-head">
@@ -912,7 +941,7 @@
                 <button class="btn btn-ghost ripple" id="setResetFinance" type="button"><svg class="ico"><use href="#i-reset"/></svg><span>Reset Keuangan Awal</span></button>
                 <button class="btn btn-ghost ripple" id="setResetSchedule" type="button"><svg class="ico"><use href="#i-calendar"/></svg><span>Reset Jadwal Awal</span></button>
               </div>
-              <p class="set-meta">ZashFlow v3.0 · Seluruh data pribadi tersimpan aman secara lokal di perangkat Anda.</p>
+              <p class="set-meta">ZashFlow v4.0 · Seluruh data pribadi tersimpan aman secara lokal di perangkat Anda.</p>
             </article>
           </div>
         </section>
@@ -1140,8 +1169,76 @@
     </div>
   </div>
 
+  <div class="modal" id="notifSetupModal" hidden role="dialog" aria-modal="true" aria-label="Aktifkan Notif Melayang">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel notif-setup-panel">
+      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <header class="es-head">
+        <span class="head-ico"><svg class="ico"><use href="#i-bell"/></svg></span>
+        <div>
+          <h3>Aktifkan Notif Melayang (Floating)</h3>
+          <p id="nsSubtitle">Diagnostik izin, channel prioritas tinggi &amp; baterai perangkat</p>
+        </div>
+      </header>
+
+      <div class="ns-status-grid" id="nsStatusGrid">
+        <div class="ns-stat-row">
+          <span>Izin Notifikasi</span>
+          <strong class="ns-pill warn" id="nsPermBadge">Memeriksa…</strong>
+        </div>
+        <div class="ns-stat-row">
+          <span>Channel Prioritas Tinggi</span>
+          <strong class="ns-pill warn" id="nsChanBadge">Memeriksa…</strong>
+        </div>
+        <div class="ns-stat-row" id="nsBatteryRow">
+          <span>Pembatasan Baterai</span>
+          <strong class="ns-pill warn" id="nsBattBadge">Memeriksa…</strong>
+        </div>
+      </div>
+
+      <div class="ns-perm-cta" id="nsPermCtaWrap" hidden>
+        <button class="btn btn-primary btn-block ripple" id="nsReqPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Izinkan Notifikasi Sekarang</span></button>
+      </div>
+
+      <!-- Android Section -->
+      <div class="ns-os-box" id="nsAndroidBox" hidden>
+        <div class="ns-action-item">
+          <button class="btn btn-primary btn-block ripple" id="nsOpenFloatBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Buka Setting Notifikasi Melayang</span></button>
+          <p class="ns-helper">Aktifkan 'Notifikasi Mengambang / Floating Notifications' &amp; 'Izinkan Suara'.</p>
+        </div>
+        <div class="ns-action-item">
+          <button class="btn btn-glass btn-block ripple" id="nsOpenBatteryBtn" type="button"><svg class="ico"><use href="#i-shield"/></svg><span>Matikan Pembatasan Baterai</span></button>
+          <p class="ns-helper">Pilih 'Tanpa Pembatasan / Unrestricted' agar pengingat tidak telat saat HP terkunci.</p>
+        </div>
+      </div>
+
+      <!-- iOS Section -->
+      <div class="ns-os-box" id="nsIosBox" hidden>
+        <div class="ns-action-item">
+          <button class="btn btn-primary btn-block ripple" id="nsOpenIosSettingsBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Buka Pengaturan iOS ZashFlow</span></button>
+        </div>
+        <ol class="ns-ios-steps">
+          <li><span>1</span><p>Pilih <b>Notifications</b> di halaman pengaturan ZashFlow.</p></li>
+          <li><span>2</span><p>Aktifkan <b>Allow Notifications</b> &amp; <b>Banners</b>.</p></li>
+          <li><span>3</span><p>Ubah <b>Banner Style</b> ke <b>Persistent</b> agar notif tetap melayang.</p></li>
+        </ol>
+      </div>
+
+      <!-- Desktop/Web Fallback Section -->
+      <div class="ns-os-box" id="nsWebBox" hidden>
+        <p class="ns-helper">Di browser desktop, notifikasi berjalan melalui Web Push &amp; Service Worker. Untuk pop-up melayang native 100% offline, gunakan aplikasi ZashFlow Android/iOS.</p>
+      </div>
+
+      <div class="ns-verify-box">
+        <button class="btn btn-glass btn-block ripple" id="nsTest5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Tes Notif Melayang (5 Detik)</span></button>
+        <p class="ns-helper" id="nsTestHint">Jadwalkan notifikasi prioritas tinggi 5 detik ke depan untuk menguji pop-up melayang.</p>
+      </div>
+    </div>
+  </div>
+
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
+  <script src="src/services/notificationManager.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

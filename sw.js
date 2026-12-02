@@ -2,7 +2,7 @@
  * - App Shell   : Stale-While-Revalidate (cepat & bisa dibuka offline)
  * - API Pasar   : Network-Only (selalu mengambil harga langsung, tidak pernah menyajikan harga basi)
  */
-const VERSION = 'zashflow-pwa-v29';
+const VERSION = 'zashflow-pwa-v30';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SYNC_CACHE = 'zashflow-sync-state';
@@ -14,6 +14,7 @@ const APP_SHELL = [
   './index.html',
   './niza.html',
   './styles.css',
+  './src/services/notificationManager.js',
   './app.js',
   './reminder-worker.js',
   './manifest.json',
@@ -32,7 +33,7 @@ const APP_SHELL = [
   './blank.png'
 ];
 const SHELL_FILES = new Set([
-  '', 'index.html', 'niza.html', 'styles.css', 'app.js', 'reminder-worker.js',
+  '', 'index.html', 'niza.html', 'styles.css', 'src/services/notificationManager.js', 'app.js', 'reminder-worker.js',
   'manifest.json', 'manifest-niza.json',
   'icon.svg', 'icon-pink.svg', 'icon-light.svg', 'icon-dark.svg', 'icon-pink-light.svg', 'icon-pink-dark.svg',
   'icon-blue.png', 'icon-pink.png', 'icon-blue-any.png', 'icon-pink-any.png', 'badge.png', 'blank.png'

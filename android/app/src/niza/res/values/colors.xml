@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launch_bg">#FFE3F0</color>
-    <color name="brand_accent">#FF3D9A</color>
+    <color name="colorPrimary">#FF3D9A</color>
+    <color name="colorPrimaryDark">#DB1274</color>
+    <color name="colorAccent">#FF99CF</color>
+    <color name="splash_bg">#FFE3F0</color>
 </resources>

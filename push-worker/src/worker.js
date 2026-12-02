@@ -1,5 +1,6 @@
-/* ZashFlow Web Push Worker — Sends exact Les reminders even when Chrome / PWA is closed */
+/* ZashFlow Push Worker — Native FCM HTTP v1 (Android/iOS) + Web Push Fallback (Desktop) */
 import { sendWebPush } from './webpush.js';
+import { isFcmConfigured, sendFcmV1Push } from './fcm.js';
 
 const WD_MAP = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 const DAYS_ID = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
@@ -70,7 +71,7 @@ function corsHeaders(req, env) {
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400'
   };
 }
@@ -111,104 +112,199 @@ function sanitizeSchedulePayload(arr) {
   });
 }
 
+async function listKvKeys(kv, prefix) {
+  const keys = [];
+  let cursor;
+  do {
+    const page = await kv.list({ prefix, cursor });
+    for (const k of page.keys || []) keys.push(k.name);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return keys;
+}
+
+function matchScheduleEvents(rec, jkt) {
+  const { iso, dayIdx, nowMin } = jkt;
+  const items = Array.isArray(rec.schedule?.[dayIdx]) ? rec.schedule[dayIdx] : [];
+  const leadRaw = Number(rec.reminder?.leadMin);
+  const lead = [10, 15, 30, 60].includes(leadRaw) ? leadRaw : 15;
+  const userId = (rec.userId || rec.user) === 'niza' ? 'niza' : 'zaki';
+  const userName = String(rec.userName || (userId === 'niza' ? 'Niza' : 'Zaki')).slice(0, 30);
+  const events = [];
+
+  for (const it of items) {
+    if (!isTargetLesItem(it)) continue;
+    const win = parseWindow(it.time);
+    if (!win) continue;
+
+    const preMin = Math.max(0, win.startMin - lead);
+    let kind = null;
+    if (nowMin >= preMin && nowMin <= preMin + 2 && nowMin < win.startMin) {
+      kind = 'pre';
+    } else if (nowMin >= win.startMin && nowMin <= win.startMin + 2) {
+      kind = 'start';
+    }
+    if (!kind) continue;
+
+    const safeId = String(it.id || it.title).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'les';
+    const left = Math.max(1, win.startMin - nowMin);
+    const title = kind === 'pre'
+      ? `Pengingat ${it.title} · ${left} menit lagi`
+      : `Waktunya ${it.title} Sekarang`;
+    const body = kind === 'pre'
+      ? `${DAYS_ID[dayIdx]} · ${it.time} · ${userName}`
+      : `Dimulai sekarang · ${DAYS_ID[dayIdx]} · ${it.time} · ${userName}`;
+
+    events.push({
+      safeId,
+      kind,
+      lead,
+      userId,
+      title,
+      body,
+      tag: `zashflow-rem-${userId}-${iso}-${safeId}-${kind}`,
+      dedupKey: `${userId}:${iso}:${it.id || it.title}:${kind}:${lead}`
+    });
+  }
+  return events;
+}
+
 export async function evaluateAndDispatchAll(env, nowDate = new Date(), fetchImpl = fetch) {
-  if (!env?.ZASHFLOW_PUSH_KV || !env?.VAPID_PUBLIC_KEY || !env?.VAPID_PRIVATE_JWK) {
-    return { evaluated: 0, sent: 0, skipped: 'unconfigured' };
+  if (!env?.ZASHFLOW_PUSH_KV) {
+    return { evaluated: 0, sent: 0, fcmEvaluated: 0, fcmSent: 0, skipped: 'no_kv' };
   }
   const jkt = jktNowInfo(nowDate);
   const { iso, dayIdx, nowMin } = jkt;
 
-  const keys = [];
-  let cursor;
-  do {
-    const page = await env.ZASHFLOW_PUSH_KV.list({ prefix: 'sub:', cursor });
-    for (const k of page.keys || []) keys.push(k.name);
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
+  let evaluated = 0, sent = 0, removed = 0;
+  let fcmEvaluated = 0, fcmSent = 0, fcmRemoved = 0;
 
-  let evaluated = 0;
-  let sent = 0;
-  let removed = 0;
+  // 1) Desktop Web Push Fallback subscriptions (sub:*)
+  if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK) {
+    const subKeys = await listKvKeys(env.ZASHFLOW_PUSH_KV, 'sub:');
+    for (const keyName of subKeys) {
+      const raw = await env.ZASHFLOW_PUSH_KV.get(keyName);
+      if (!raw) continue;
+      let rec;
+      try { rec = JSON.parse(raw); } catch { continue; }
+      if (!rec?.subscription || rec.reminder?.enabled === false) continue;
 
-  for (const keyName of keys) {
-    const raw = await env.ZASHFLOW_PUSH_KV.get(keyName);
-    if (!raw) continue;
-    let rec;
-    try { rec = JSON.parse(raw); } catch { continue; }
-    if (!rec?.subscription || rec.reminder?.enabled === false) continue;
+      evaluated++;
+      const subHash = keyName.slice(4);
+      const silent = rec.reminder?.sound === false;
+      const events = matchScheduleEvents(rec, jkt);
 
-    evaluated++;
-    const subHash = keyName.slice(4);
-    const items = Array.isArray(rec.schedule?.[dayIdx]) ? rec.schedule[dayIdx] : [];
-    const leadRaw = Number(rec.reminder?.leadMin);
-    const lead = [10, 15, 30, 60].includes(leadRaw) ? leadRaw : 15;
-    const silent = rec.reminder?.sound === false;
-    const userId = rec.user === 'niza' ? 'niza' : 'zaki';
-    const userName = String(rec.userName || (userId === 'niza' ? 'Niza' : 'Zaki')).slice(0, 30);
+      for (const ev of events) {
+        const firedKey = `fired:${subHash}:${iso}:${ev.safeId}:${ev.kind}:${ev.lead}`;
+        if (await env.ZASHFLOW_PUSH_KV.get(firedKey)) continue;
 
-    for (const it of items) {
-      if (!isTargetLesItem(it)) continue;
-      const win = parseWindow(it.time);
-      if (!win) continue;
-
-      const preMin = Math.max(0, win.startMin - lead);
-      let kind = null;
-      if (nowMin >= preMin && nowMin <= preMin + 2 && nowMin < win.startMin) {
-        kind = 'pre';
-      } else if (nowMin >= win.startMin && nowMin <= win.startMin + 2) {
-        kind = 'start';
-      }
-      if (!kind) continue;
-
-      const safeId = String(it.id || it.title).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'les';
-      const dedupKey = `${userId}:${iso}:${it.id || it.title}:${kind}:${lead}`;
-      const firedKey = `fired:${subHash}:${iso}:${safeId}:${kind}:${lead}`;
-      const already = await env.ZASHFLOW_PUSH_KV.get(firedKey);
-      if (already) continue;
-
-      const left = Math.max(1, win.startMin - nowMin);
-      const title = kind === 'pre'
-        ? `Pengingat ${it.title} · ${left} menit lagi`
-        : `Waktunya ${it.title} Sekarang`;
-      const body = kind === 'pre'
-        ? `${DAYS_ID[dayIdx]} · ${it.time} · ${userName}`
-        : `Dimulai sekarang · ${DAYS_ID[dayIdx]} · ${it.time} · ${userName}`;
-
-      try {
-        const res = await sendWebPush({
-          subscription: rec.subscription,
-          payload: {
-            title,
-            body,
-            tag: `zashflow-rem-${userId}-${iso}-${safeId}-${kind}`,
-            silent,
-            user: userId,
-            view: 'schedule',
-            url: rec.pageUrl || '',
-            kind,
-            dedupKey
-          },
-          vapidPublicKey: env.VAPID_PUBLIC_KEY,
-          vapidPrivateJwk: env.VAPID_PRIVATE_JWK,
-          vapidSubject: env.VAPID_SUBJECT || 'mailto:zakialghozali11@gmail.com',
-          fetchImpl
-        });
-        if (res.gone) {
-          await env.ZASHFLOW_PUSH_KV.delete(keyName);
-          removed++;
-          break;
+        try {
+          const res = await sendWebPush({
+            subscription: rec.subscription,
+            payload: {
+              title: ev.title,
+              body: ev.body,
+              tag: ev.tag,
+              silent,
+              user: ev.userId,
+              view: 'schedule',
+              url: rec.pageUrl || '',
+              kind: ev.kind,
+              dedupKey: ev.dedupKey
+            },
+            vapidPublicKey: env.VAPID_PUBLIC_KEY,
+            vapidPrivateJwk: env.VAPID_PRIVATE_JWK,
+            vapidSubject: env.VAPID_SUBJECT || 'mailto:zakialghozali11@gmail.com',
+            fetchImpl
+          });
+          if (res.gone) {
+            await env.ZASHFLOW_PUSH_KV.delete(keyName);
+            removed++;
+            break;
+          }
+          if (res.ok) {
+            await env.ZASHFLOW_PUSH_KV.put(firedKey, String(Date.now()), { expirationTtl: 129600 });
+            sent++;
+          }
+        } catch (err) {
+          console.error(JSON.stringify({ event: 'webpush_send_error', message: String(err?.message || err) }));
         }
-        if (res.ok) {
-          await env.ZASHFLOW_PUSH_KV.put(firedKey, String(Date.now()), { expirationTtl: 129600 });
-          sent++;
-        }
-      } catch (err) {
-        console.error(JSON.stringify({ event: 'push_send_error', message: String(err?.message || err) }));
       }
     }
   }
 
-  return { iso, dayIdx, nowMin, evaluated, sent, removed };
+  // 2) Native Mobile FCM HTTP v1 devices (fcm:*)
+  if (isFcmConfigured(env)) {
+    const fcmKeys = await listKvKeys(env.ZASHFLOW_PUSH_KV, 'fcm:');
+    for (const keyName of fcmKeys) {
+      const raw = await env.ZASHFLOW_PUSH_KV.get(keyName);
+      if (!raw) continue;
+      let rec;
+      try { rec = JSON.parse(raw); } catch { continue; }
+      if (!rec?.fcmToken || rec.reminder?.enabled === false || !Array.isArray(rec.schedule)) continue;
+
+      fcmEvaluated++;
+      const tokHash = keyName.slice(4);
+      const silent = rec.reminder?.sound === false;
+      const events = matchScheduleEvents(rec, jkt);
+
+      for (const ev of events) {
+        const firedKey = `fired:fcm:${tokHash}:${iso}:${ev.safeId}:${ev.kind}:${ev.lead}`;
+        if (await env.ZASHFLOW_PUSH_KV.get(firedKey)) continue;
+
+        try {
+          const res = await sendFcmV1Push({
+            env,
+            token: rec.fcmToken,
+            title: ev.title,
+            body: ev.body,
+            silent,
+            data: {
+              view: 'schedule',
+              user: ev.userId,
+              kind: ev.kind,
+              tag: ev.tag,
+              dedupKey: ev.dedupKey
+            },
+            fetchImpl
+          });
+          if (res.unregistered) {
+            await env.ZASHFLOW_PUSH_KV.delete(keyName);
+            fcmRemoved++;
+            break;
+          }
+          if (res.ok) {
+            await env.ZASHFLOW_PUSH_KV.put(firedKey, String(Date.now()), { expirationTtl: 129600 });
+            fcmSent++;
+          }
+        } catch (err) {
+          console.error(JSON.stringify({ event: 'fcm_send_error', message: String(err?.message || err) }));
+        }
+      }
+    }
+  }
+
+  return { iso, dayIdx, nowMin, evaluated, sent, removed, fcmEvaluated, fcmSent, fcmRemoved };
+}
+
+async function resolveTargetFcmTokens(env, { fcmToken, userId }) {
+  const cleanTok = typeof fcmToken === 'string' ? fcmToken.trim() : '';
+  if (cleanTok.length >= 20) return [{ token: cleanTok, kvKey: null }];
+  if (!userId || !env?.ZASHFLOW_PUSH_KV) return [];
+  const targetUser = userId === 'niza' ? 'niza' : 'zaki';
+  const keys = await listKvKeys(env.ZASHFLOW_PUSH_KV, 'fcm:');
+  const matches = [];
+  for (const k of keys) {
+    const raw = await env.ZASHFLOW_PUSH_KV.get(k);
+    if (!raw) continue;
+    try {
+      const rec = JSON.parse(raw);
+      if (rec?.userId === targetUser && rec?.fcmToken) {
+        matches.push({ token: rec.fcmToken, kvKey: k });
+      }
+    } catch { /* noop */ }
+  }
+  return matches;
 }
 
 export default {
@@ -224,9 +320,136 @@ export default {
         ok: true,
         service: 'zashflow-push-worker',
         wib: info,
-        vapidConfigured: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK)
+        vapidConfigured: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK),
+        fcmConfigured: isFcmConfigured(env)
       }, 200, req, env);
     }
+
+    /* ============== NATIVE MOBILE FCM HTTP v1 API ============== */
+
+    if (req.method === 'POST' && url.pathname === '/api/devices/register') {
+      let body;
+      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+
+      const fcmToken = String(body?.fcmToken || '').trim();
+      const platform = String(body?.platform || '').toLowerCase();
+      if (fcmToken.length < 20 || (platform !== 'android' && platform !== 'ios')) {
+        return jsonRes({ error: 'fcmToken dan platform (android/ios) wajib valid' }, 400, req, env);
+      }
+
+      const userId = body?.userId === 'niza' ? 'niza' : 'zaki';
+      const userName = String(body?.userName || (userId === 'niza' ? 'Niza' : 'Zaki')).slice(0, 30);
+      const timezone = String(body?.timezone || 'Asia/Jakarta').slice(0, 40);
+      const schedule = body?.schedule ? sanitizeSchedulePayload(body.schedule) : null;
+      const leadRaw = Number(body?.reminder?.leadMin);
+      const leadMin = [10, 15, 30, 60].includes(leadRaw) ? leadRaw : 15;
+      const tokHash = await sha256Hex(fcmToken);
+
+      const record = {
+        userId,
+        userName,
+        platform,
+        fcmToken,
+        timezone,
+        schedule,
+        reminder: {
+          enabled: body?.reminder?.enabled !== false,
+          leadMin,
+          sound: body?.reminder?.sound !== false
+        },
+        updatedAt: Number(body?.updatedAt) || Date.now()
+      };
+      await env.ZASHFLOW_PUSH_KV.put(`fcm:${tokHash}`, JSON.stringify(record));
+      return jsonRes({ ok: true, deviceKey: tokHash.slice(0, 12), userId, platform }, 200, req, env);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/notifications/send') {
+      if (!isFcmConfigured(env)) {
+        return jsonRes({ error: 'FCM HTTP v1 secrets (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) belum dikonfigurasi' }, 503, req, env);
+      }
+      let body;
+      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+
+      const title = String(body?.title || '').trim().slice(0, 120);
+      const messageBody = String(body?.body || '').trim().slice(0, 300);
+      if (!title || !messageBody) {
+        return jsonRes({ error: 'title dan body wajib diisi' }, 400, req, env);
+      }
+
+      const targets = await resolveTargetFcmTokens(env, {
+        fcmToken: body?.fcmToken,
+        userId: body?.userId
+      });
+      if (!targets.length) {
+        return jsonRes({ error: 'Tidak ada token perangkat terdaftar untuk target tersebut' }, 404, req, env);
+      }
+
+      const results = [];
+      for (const t of targets) {
+        const res = await sendFcmV1Push({
+          env,
+          token: t.token,
+          title,
+          body: messageBody,
+          silent: body?.silent === true,
+          data: {
+            view: String(body?.view || 'schedule'),
+            user: body?.userId === 'niza' ? 'niza' : 'zaki',
+            ...(body?.data && typeof body.data === 'object' ? body.data : {})
+          }
+        });
+        if (res.unregistered && t.kvKey) {
+          await env.ZASHFLOW_PUSH_KV.delete(t.kvKey);
+        }
+        results.push({ ok: res.ok, status: res.status, unregistered: res.unregistered, error: res.error });
+      }
+      const okCount = results.filter((r) => r.ok).length;
+      return jsonRes({ ok: okCount > 0, sent: okCount, total: results.length, results }, okCount > 0 ? 200 : 502, req, env);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/notifications/test') {
+      if (!isFcmConfigured(env)) {
+        return jsonRes({ error: 'FCM HTTP v1 secrets belum dikonfigurasi di Cloudflare Worker' }, 503, req, env);
+      }
+      let body;
+      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+
+      const targets = await resolveTargetFcmTokens(env, {
+        fcmToken: body?.fcmToken,
+        userId: body?.userId
+      });
+      if (!targets.length) {
+        return jsonRes({ error: 'fcmToken atau userId terdaftar wajib diisi' }, 400, req, env);
+      }
+
+      const delayMs = Math.max(0, Math.min(Number(body?.delayMs) || 0, 5000));
+      if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
+
+      const userId = body?.userId === 'niza' ? 'niza' : 'zaki';
+      const userName = userId === 'niza' ? 'Niza' : 'Zaki';
+      const title = String(body?.title || 'Tes Notifikasi Melayang · ZashFlow').slice(0, 120);
+      const messageBody = String(body?.body || `Halo ${userName}! Push FCM prioritas tinggi aktif dan siap melayang.`).slice(0, 300);
+
+      const results = [];
+      for (const t of targets) {
+        const res = await sendFcmV1Push({
+          env,
+          token: t.token,
+          title,
+          body: messageBody,
+          silent: body?.silent === true,
+          data: { view: 'schedule', user: userId, kind: 'test' }
+        });
+        if (res.unregistered && t.kvKey) {
+          await env.ZASHFLOW_PUSH_KV.delete(t.kvKey);
+        }
+        results.push({ ok: res.ok, status: res.status, unregistered: res.unregistered, error: res.error });
+      }
+      const okCount = results.filter((r) => r.ok).length;
+      return jsonRes({ ok: okCount > 0, sent: okCount, total: results.length, results }, okCount > 0 ? 200 : 502, req, env);
+    }
+
+    /* ============== DESKTOP WEB PUSH FALLBACK API ============== */
 
     if (req.method === 'GET' && url.pathname === '/vapid-public-key') {
       if (!env.VAPID_PUBLIC_KEY) {

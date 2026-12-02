@@ -2214,6 +2214,42 @@ html.is-mobile .gs-vs { display: none; }
 .wl-filters { margin-bottom: 12px; width: 100%; }
 .wl-filters button { flex: 0 0 auto; }
 
+/* Liquid Glass Notification Setup & Diagnostic Modal */
+.notif-setup-panel { width: min(460px, 94vw); display: flex; flex-direction: column; gap: 14px; }
+.ns-status-grid {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--surface-soft); border: 1px solid var(--hairline);
+}
+.ns-stat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 650; color: var(--text-2); }
+.ns-stat-row[hidden] { display: none; }
+.ns-pill {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.ns-pill.ok { background: var(--green-soft); color: var(--green); }
+.ns-pill.warn { background: var(--amber-soft); color: var(--amber); }
+.ns-pill.err { background: var(--red-soft); color: var(--red); }
+.ns-os-box { display: flex; flex-direction: column; gap: 12px; }
+.ns-os-box[hidden], .ns-perm-cta[hidden] { display: none; }
+.ns-action-item { display: flex; flex-direction: column; gap: 6px; }
+.ns-helper { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+.ns-ios-steps {
+  list-style: none; margin: 0; padding: 12px 14px; border-radius: 16px;
+  display: flex; flex-direction: column; gap: 9px;
+  background: var(--surface-soft); border: 1px solid var(--hairline);
+}
+.ns-ios-steps li { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+.ns-ios-steps li > span {
+  width: 22px; height: 22px; flex: none; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11.5px; font-weight: 800;
+  color: var(--primary); background: var(--accent-soft);
+}
+.ns-verify-box {
+  padding-top: 12px; border-top: 1px dashed var(--hairline);
+  display: flex; flex-direction: column; gap: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .ticker-track { animation: none; }

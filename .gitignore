@@ -1,3 +1,7 @@
+# Node & built web output
+node_modules/
+www/
+
 # Local-only Windows helper & secrets
 windows-reminder/
 push-worker/node_modules/
@@ -6,19 +10,22 @@ push-worker/.dev.vars
 *.env
 .env.*
 
-# Android generated build & synced web assets
+# Capacitor Android generated build & synced web bundle
 android/.gradle/
 android/build/
 android/app/build/
-android/app/src/main/assets/www/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/res/xml/config.xml
 android/local.properties
 android/.idea/
 
-# iOS generated Xcode project, builds & synced web assets
-ios/build/
-ios/*.xcodeproj/
-ios/www/*
-!ios/www/.gitkeep
+# Capacitor iOS generated build, Pods & synced web bundle
+ios/App/Pods/
+ios/App/build/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
 
 # OS files
 .DS_Store

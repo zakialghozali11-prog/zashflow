@@ -1,4 +1,4 @@
-name: Build ZashFlow Mobile Apps (Android APK & iOS IPA)
+name: Build ZashFlow Mobile Apps (Capacitor Android APK & iOS IPA)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-android:
-    name: Build Android APKs (Zaki & Niza)
+    name: Build Capacitor Android APKs (Zaki & Niza)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,20 +21,34 @@ jobs:
       - name: Locate ZashFlow root
         id: root
         run: |
-          if [ -f "android/settings.gradle.kts" ]; then
+          if [ -f "capacitor.config.json" ]; then
             echo "dir=." >> "$GITHUB_OUTPUT"
-          elif [ -f "ZashFlow/android/settings.gradle.kts" ]; then
+          elif [ -f "ZashFlow/capacitor.config.json" ]; then
             echo "dir=ZashFlow" >> "$GITHUB_OUTPUT"
           else
-            echo "Could not locate android/settings.gradle.kts" >&2
+            echo "Could not locate capacitor.config.json" >&2
             exit 1
           fi
 
-      - name: Set up JDK 17
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install npm dependencies & sync Capacitor Android
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:web
+          npx cap sync android
+          mkdir -p android/app/src/niza/assets/public
+          cp www/niza.html android/app/src/niza/assets/public/index.html
+
+      - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Configure Android SDK (API 35)
         run: |
@@ -43,11 +57,6 @@ jobs:
           yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
       - name: Verify signing keystore
         run: |
           KS="${{ steps.root.outputs.dir }}/android/app/zashflow-release.p12"
@@ -55,8 +64,10 @@ jobs:
           keytool -list -keystore "$KS" -storetype PKCS12 -storepass zashflow123 >/dev/null
 
       - name: Build signed Release APKs (Zaki Blue & Niza Pink)
+        working-directory: ${{ steps.root.outputs.dir }}/android
         run: |
-          gradle -p "${{ steps.root.outputs.dir }}/android" --no-daemon assembleZakiRelease assembleNizaRelease
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleZakiRelease assembleNizaRelease
 
       - name: Collect APK artifacts
         run: |
@@ -76,7 +87,7 @@ jobs:
           retention-days: 90
 
   build-ios:
-    name: Build iOS IPAs (Niza & Zaki)
+    name: Build Capacitor iOS IPAs (Niza & Zaki)
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -90,95 +101,89 @@ jobs:
       - name: Locate ZashFlow root
         id: root
         run: |
-          if [ -f "ios/project.yml" ]; then
+          if [ -f "capacitor.config.json" ]; then
             echo "dir=." >> "$GITHUB_OUTPUT"
-          elif [ -f "ZashFlow/ios/project.yml" ]; then
+          elif [ -f "ZashFlow/capacitor.config.json" ]; then
             echo "dir=ZashFlow" >> "$GITHUB_OUTPUT"
           else
-            echo "Could not locate ios/project.yml" >&2
+            echo "Could not locate capacitor.config.json" >&2
             exit 1
           fi
 
-      - name: Install XcodeGen
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install npm dependencies & sync Capacitor iOS
+        working-directory: ${{ steps.root.outputs.dir }}
         run: |
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
-          fi
-          xcodegen --version
+          npm install --no-audit --no-fund
+          npm run build:web
+          npx cap sync ios
 
-      - name: Sync web assets into ios/www
+      - name: Install CocoaPods dependencies
+        working-directory: ${{ steps.root.outputs.dir }}/ios/App
+        run: pod install
+
+      - name: Build & Package ZashFlow.ipa (Zaki Blue Edition)
+        working-directory: ${{ steps.root.outputs.dir }}/ios/App
         run: |
-          ROOT="${{ steps.root.outputs.dir }}"
-          WWW="$ROOT/ios/www"
-          rm -rf "$WWW"
-          mkdir -p "$WWW"
-          for f in \
-            index.html \
-            niza.html \
-            styles.css \
-            app.js \
-            reminder-worker.js \
-            icon.svg \
-            icon-pink.svg \
-            icon-light.svg \
-            icon-dark.svg \
-            icon-pink-light.svg \
-            icon-pink-dark.svg \
-            icon-blue.png \
-            icon-pink.png \
-            icon-blue-any.png \
-            icon-pink-any.png \
-            badge.png \
-            blank.png; do
-            cp "$ROOT/$f" "$WWW/$f"
-          done
-          ls -lh "$WWW"
-
-      - name: Generate Xcode project
-        working-directory: ${{ steps.root.outputs.dir }}/ios
-        run: xcodegen generate
-
-      - name: Build unsigned Release iOS apps (Niza Pink & Zaki Blue)
-        working-directory: ${{ steps.root.outputs.dir }}/ios
-        run: |
-          xcodebuild \
-            -project ZashFlow.xcodeproj \
-            -scheme ZashFlowNiza \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
-
-          xcodebuild \
-            -project ZashFlow.xcodeproj \
-            -scheme ZashFlow \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
-
-      - name: Package sideload-ready IPA files
-        run: |
-          ROOT="${{ steps.root.outputs.dir }}"
-          OUT_DIR="$(pwd)/dist-ios"
+          OUT_DIR="${GITHUB_WORKSPACE}/dist-ios"
           mkdir -p "$OUT_DIR"
 
-          rm -rf pkg-niza && mkdir -p pkg-niza/Payload
-          cp -R "$ROOT/ios/build/Build/Products/Release-iphoneos/ZashFlowNiza.app" pkg-niza/Payload/
-          (cd pkg-niza && ditto -c -k --sequesterRsrc --keepParent Payload "$OUT_DIR/ZashFlow-Niza.ipa")
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-zaki \
+            PRODUCT_BUNDLE_IDENTIFIER=com.zashflow.app \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
 
           rm -rf pkg-zaki && mkdir -p pkg-zaki/Payload
-          cp -R "$ROOT/ios/build/Build/Products/Release-iphoneos/ZashFlow.app" pkg-zaki/Payload/
+          cp -R build-zaki/Build/Products/Release-iphoneos/App.app pkg-zaki/Payload/ZashFlow.app
           (cd pkg-zaki && ditto -c -k --sequesterRsrc --keepParent Payload "$OUT_DIR/ZashFlow.ipa")
 
+      - name: Build & Package ZashFlow-Niza.ipa (Niza Pink Edition)
+        working-directory: ${{ steps.root.outputs.dir }}/ios/App
+        run: |
+          OUT_DIR="${GITHUB_WORKSPACE}/dist-ios"
+          cp App/public/niza.html App/public/index.html
+          if [ -f ../niza-icon-1024.png ]; then
+            cp ../niza-icon-1024.png App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          fi
+          cat > App/Assets.xcassets/SplashBackground.colorset/Contents.json <<'EOF'
+          {
+            "colors" : [
+              { "color" : { "color-space" : "srgb", "components" : { "alpha" : "1.000", "blue" : "0.941", "green" : "0.890", "red" : "1.000" } }, "idiom" : "universal" },
+              { "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ], "color" : { "color-space" : "srgb", "components" : { "alpha" : "1.000", "blue" : "0.071", "green" : "0.016", "red" : "0.094" } }, "idiom" : "universal" }
+            ],
+            "info" : { "author" : "xcode", "version" : 1 }
+          }
+          EOF
+          /usr/libexec/PlistBuddy -c "Add :ZFEdition string niza" App/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :ZFEdition niza" App/Info.plist
+
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-niza \
+            PRODUCT_BUNDLE_IDENTIFIER=com.zashflow.niza \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+          rm -rf pkg-niza && mkdir -p pkg-niza/Payload
+          cp -R build-niza/Build/Products/Release-iphoneos/App.app pkg-niza/Payload/ZashFlowNiza.app
+          (cd pkg-niza && ditto -c -k --sequesterRsrc --keepParent Payload "$OUT_DIR/ZashFlow-Niza.ipa")
           ls -lh "$OUT_DIR"
 
       - name: Upload iOS IPAs

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZashFlow</string>
+    <string name="title_activity_main">ZashFlow</string>
+    <string name="package_name">com.zashflow.app</string>
+    <string name="custom_url_scheme">com.zashflow.app</string>
+</resources>
