@@ -37,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_THEME = "app_theme"
         private const val KEY_USER = "app_user"
         private const val KEY_AUTO_PROMPTED = "notif_auto_prompted"
+        private const val KEY_HYPEROS_FLOAT_PROMPTED = "hyperos_float_prompted"
         private const val ASSET_HOST = "appassets.androidplatform.net"
     }
 
@@ -58,6 +59,7 @@ class MainActivity : AppCompatActivity() {
         if (state == "granted") {
             NotificationHelper.ensureChannels(this)
             ReminderScheduler.rescheduleFromPrefs(this)
+            maybePromptXiaomiFloatingOnce()
         }
         dispatchPermissionToJs(state)
     }
@@ -333,11 +335,34 @@ class MainActivity : AppCompatActivity() {
 
     private fun maybeAutoPromptNotificationPermission() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (prefs.getBoolean(KEY_AUTO_PROMPTED, false)) return
+        if (prefs.getBoolean(KEY_AUTO_PROMPTED, false)) {
+            if (NotificationHelper.hasNotificationPermission(this)) {
+                maybePromptXiaomiFloatingOnce()
+            }
+            return
+        }
         prefs.edit().putBoolean(KEY_AUTO_PROMPTED, true).apply()
         if (!NotificationHelper.hasNotificationPermission(this)) {
             requestNativeNotificationPermission(userInitiated = false)
+        } else {
+            maybePromptXiaomiFloatingOnce()
         }
+    }
+
+    private fun maybePromptXiaomiFloatingOnce() {
+        if (!NotificationHelper.isXiaomiHyperOs()) return
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_HYPEROS_FLOAT_PROMPTED, false)) return
+        prefs.edit().putBoolean(KEY_HYPEROS_FLOAT_PROMPTED, true).apply()
+
+        AlertDialog.Builder(this)
+            .setTitle("Aktifkan Notifikasi Mengambang")
+            .setMessage("HP Xiaomi/POCO mematikan popup mengambang secara bawaan untuk aplikasi baru. Ketuk tombol di bawah untuk langsung menyalakan sakelar 'Floating notifications'.")
+            .setPositiveButton("Aktifkan (1 Ketuk)") { _, _ ->
+                NotificationHelper.openFloatingChannelSettings(this, silent = false)
+            }
+            .setNegativeButton("Nanti", null)
+            .show()
     }
 
     private fun openAppNotificationSettings() {

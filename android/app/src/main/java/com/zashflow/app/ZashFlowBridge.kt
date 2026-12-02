@@ -62,4 +62,14 @@ class ZashFlowBridge(private val activity: MainActivity) {
         }
         return true
     }
+
+    @JavascriptInterface
+    fun isXiaomiDevice(): Boolean = NotificationHelper.isXiaomiHyperOs()
+
+    @JavascriptInterface
+    fun openFloatingSettings() {
+        activity.runOnUiThread {
+            NotificationHelper.openFloatingChannelSettings(activity, silent = false)
+        }
+    }
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YYJRy0evqZP00WXH52DMxwrl/Dyc+nWHQprsY3zKRak='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SBFKrXiA4YH/1qO0+UOxG9M+LuZmN7ze7yRRwzMJmHY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>ZashFlow</title>
   <meta name="description" content="ZashFlow — kelola arus kas pribadi, tabungan emas 24K, jadwal harian, dan pantau harga pasar real-time.">
@@ -35,6 +35,10 @@
         var isDark = t === 'dark';
         d.setAttribute('data-theme', isDark ? 'dark' : 'light');
         var defU = d.getAttribute('data-default-user') === 'niza' ? 'niza' : 'zaki';
+        if (window.ZashFlowNative && typeof window.ZashFlowNative.getFlavor === 'function') {
+          var fl = window.ZashFlowNative.getFlavor();
+          if (fl === 'niza' || fl === 'zaki') defU = fl;
+        }
         var sp = new URLSearchParams(location.search);
         var qp = sp.get('user') || sp.get('install');
         var rawU = localStorage.getItem('zashflow:activeUser');
@@ -53,9 +57,12 @@
           var m = document.getElementById('appManifest'); if (m) m.href = 'manifest-niza.json?v=7';
         }
         var logoSrc = isNiza ? (isDark ? 'icon-pink-dark.svg?v=1' : 'icon-pink-light.svg?v=1') : (isDark ? 'icon-dark.svg?v=1' : 'icon-light.svg?v=1');
+        var welcomeName = isNiza ? 'Niza' : 'Zaki';
         var applyPreLogos = function () {
           var imgs = document.querySelectorAll('img[data-brand-logo]');
           for (var i = 0; i < imgs.length; i++) if (imgs[i].getAttribute('src') !== logoSrc) imgs[i].setAttribute('src', logoSrc);
+          var sn = document.getElementById('splashUserName');
+          if (sn && sn.textContent !== welcomeName) sn.textContent = welcomeName;
         };
         if (typeof MutationObserver === 'function') {
           var mo = new MutationObserver(applyPreLogos);
@@ -84,7 +91,22 @@
     })();
   </script>
 </head>
-<body class="ready">
+<body class="pre">
+
+  <!-- ===================== LOADING ANIMATION ===================== -->
+  <div id="splash" class="splash" role="status" aria-label="Memuat ZashFlow">
+    <div class="splash-orb orb-a"></div>
+    <div class="splash-orb orb-b"></div>
+    <div class="splash-card">
+      <span class="splash-sweep" aria-hidden="true"></span>
+      <div class="splash-emblem"><img src="icon-light.svg?v=1" data-brand-logo alt="" width="84" height="84"></div>
+      <p class="splash-kicker">ZashFlow</p>
+      <h1 class="splash-title" id="splashWelcome">Welcome, <span id="splashUserName">Zaki</span></h1>
+      <p class="splash-tag">Keuangan · Emas 24K · Jadwal · Market</p>
+      <div class="splash-progress"><span></span></div>
+    </div>
+    <p class="splash-skip">Ketuk untuk melewati</p>
+  </div>
 
   <!-- ===================== SVG SPRITE ===================== -->
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

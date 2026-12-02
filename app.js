@@ -4198,17 +4198,30 @@
   }
 
   /* =========================================================
-     INSTANT LAUNCH (ZERO SPLASH SCREEN)
+     PERSONALIZED LIQUID GLASS LOADING ANIMATION
      ========================================================= */
   function initSplash() {
     const splash = $('#splash');
-    if (splash) splash.remove();
-    document.body.classList.remove('pre');
-    document.body.classList.add('ready');
-    const t = $('.ticker'); if (t) { t.classList.add('enter'); }
-    revealView($(`#view-${state.view}`));
-    if (state.view === 'schedule') requestAnimationFrame(() => centerActiveDayTab(false));
-    syncPills(100);
+    const nameEl = $('#splashUserName');
+    if (nameEl) nameEl.textContent = USERS[state.user]?.name || 'Zaki';
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      if (splash) { splash.classList.add('out'); setTimeout(() => splash.remove(), 900); }
+      document.body.classList.remove('pre');
+      document.body.classList.add('ready');
+      const t = $('.ticker'); if (t) { t.classList.add('enter'); }
+      revealView($(`#view-${state.view}`));
+      if (state.view === 'schedule') requestAnimationFrame(() => centerActiveDayTab(false));
+      syncPills(100);
+    };
+    if (!splash) { finish(); return; }
+    splash.addEventListener('click', finish);
+    const minShow = 1100;
+    const t0 = performance.now();
+    const onLoad = () => setTimeout(finish, Math.max(220, minShow - (performance.now() - t0)));
+    if (document.readyState === 'complete') onLoad(); else window.addEventListener('load', onLoad, { once: true });
+    setTimeout(finish, 2600); // failsafe — loading animation never gets stuck
   }
 
   /* =========================================================

@@ -2,7 +2,7 @@
  * - App Shell   : Stale-While-Revalidate (cepat & bisa dibuka offline)
  * - API Pasar   : Network-Only (selalu mengambil harga langsung, tidak pernah menyajikan harga basi)
  */
-const VERSION = 'zashflow-pwa-v27';
+const VERSION = 'zashflow-pwa-v28';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SYNC_CACHE = 'zashflow-sync-state';
