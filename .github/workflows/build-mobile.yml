@@ -63,16 +63,18 @@ jobs:
           test -f "$KS"
           keytool -list -keystore "$KS" -storetype PKCS12 -storepass zashflow123 >/dev/null
 
-      - name: Build signed Release APKs (Zaki Blue & Niza Pink)
+      - name: Build Debug & signed Release APKs (Zaki Blue & Niza Pink)
         working-directory: ${{ steps.root.outputs.dir }}/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleZakiRelease assembleNizaRelease
+          ./gradlew --no-daemon assembleZakiDebug assembleNizaDebug assembleZakiRelease assembleNizaRelease
 
       - name: Collect APK artifacts
         run: |
           ROOT="${{ steps.root.outputs.dir }}"
           mkdir -p dist-android
+          test -f "$ROOT/android/app/build/outputs/apk/zaki/debug/app-zaki-debug.apk"
+          test -f "$ROOT/android/app/build/outputs/apk/niza/debug/app-niza-debug.apk"
           cp "$ROOT/android/app/build/outputs/apk/zaki/release/app-zaki-release.apk" dist-android/ZashFlow.apk
           cp "$ROOT/android/app/build/outputs/apk/niza/release/app-niza-release.apk" dist-android/ZashFlow-Niza.apk
           ls -lh dist-android/

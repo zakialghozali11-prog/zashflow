@@ -81,10 +81,10 @@ npm run android:build # Syncs & compiles signed Android Release APKs
 ---
 
 ## 7. Device Setup Verification (Inside ZashFlow)
-Open **Pengaturan → Aktifkan Notif Melayang (Floating)** (or **Jadwal → Notif Melayang**):
+Open **Settings → Notification Setup** (or **Schedule → Notification Setup**):
 - **Android (especially Xiaomi/POCO HyperOS, MIUI, ColorOS, One UI):**
-  1. Tap **Buka Setting Notifikasi Melayang** → enable **Floating notifications / Pop on screen** and **Sound** on channel **ZashFlow Pengingat Penting**.
-  2. Tap **Matikan Pembatasan Baterai** → select **No restrictions / Unrestricted**.
+  1. Tap **Enable Floating Notifications** → turn on **Floating notifications / Pop on screen** and **Sound** on channel **ZashFlow Priority Alerts**.
+  2. Tap **Disable Battery Restrictions** → select **Unrestricted** for on-time delivery while locked.
 - **iOS:**
-  1. Tap **Buka Pengaturan iOS ZashFlow** → **Notifications** → enable **Allow Notifications & Banners** → set **Banner Style** to **Persistent**.
-- **Verify on Both OS:** Tap **Tes Notif Melayang (5 Detik)** and immediately minimize or lock your phone to verify the WhatsApp-style floating banner drops down.
+  1. Tap **Open ZashFlow iOS Settings** → **Notifications** → enable **Allow Notifications & Banners** → set **Banner Style** to **Persistent**.
+- **Verify on Both OS:** Tap **Test Floating Alert (5s)** and immediately minimize or lock your phone to verify the floating alert (`ZashFlow` / `Floating notifications are active.`).

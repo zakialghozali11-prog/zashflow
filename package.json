@@ -1,6 +1,6 @@
 {
   "name": "zashflow",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "description": "ZashFlow Full-Stack Hybrid Mobile App (Capacitor Android & iOS + Liquid Glass UI + Native WhatsApp-Style Notifications)",
   "scripts": {

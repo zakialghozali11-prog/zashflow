@@ -1,8 +1,8 @@
-/* ZashFlow Service Worker
- * - App Shell   : Stale-While-Revalidate (cepat & bisa dibuka offline)
- * - API Pasar   : Network-Only (selalu mengambil harga langsung, tidak pernah menyajikan harga basi)
+/* ZashFlow Service Worker (Desktop / Web Fallback Only)
+ * - App Shell   : Stale-While-Revalidate (fast offline-capable loading)
+ * - Market APIs : Network-Only (always fetches live market prices)
  */
-const VERSION = 'zashflow-pwa-v30';
+const VERSION = 'zashflow-pwa-v31';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SYNC_CACHE = 'zashflow-sync-state';
@@ -70,7 +70,7 @@ self.addEventListener('activate', (event) => {
 });
 
 const SW_WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
-const SW_DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const SW_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 async function readSyncJSON(keyReq) {
   try {
@@ -145,7 +145,7 @@ async function evaluateBackgroundSchedule() {
     const data = { url: targetUrl, view: 'schedule', user: userId };
     const opts = {
       body,
-      lang: 'id',
+      lang: 'en',
       dir: 'ltr',
       icon: notifIcon,
       badge: notifBadge,
@@ -154,8 +154,8 @@ async function evaluateBackgroundSchedule() {
       requireInteraction: true,
       vibrate: silent ? [180, 80, 180] : [300, 120, 300, 120, 450],
       actions: [
-        { action: 'open', title: 'Buka Jadwal' },
-        { action: 'dismiss', title: 'Tutup' }
+        { action: 'open', title: 'Open Schedule' },
+        { action: 'dismiss', title: 'Dismiss' }
       ],
       timestamp: Date.now(),
       data
@@ -184,19 +184,19 @@ async function evaluateBackgroundSchedule() {
     if (nowMin >= win.startMin - lead && nowMin < win.startMin) {
       kind = 'pre';
       const left = Math.max(1, win.startMin - nowMin);
-      swTitle = `Pengingat ${it.title} · ${left} menit lagi`;
-      body = `${SW_DAYS[dayIdx]} · ${it.time} · ${userName}`;
+      swTitle = String(it.title || 'Reminder').trim();
+      body = `${it.time} · in ${left} min`;
     } else if (nowMin >= win.startMin && nowMin <= win.endMin) {
       kind = 'start';
-      swTitle = `Waktunya ${it.title} Sekarang`;
-      body = `Dimulai sekarang · ${SW_DAYS[dayIdx]} · ${it.time} · ${userName}`;
+      swTitle = String(it.title || 'Reminder').trim();
+      body = String(it.time || '').trim();
     }
     if (!kind) continue;
     const key = `${userId}:${iso}:${it.id || it.title}:${kind}:${lead}`;
     if (todayFired[key]) continue;
     todayFired[key] = Date.now();
     dirty = true;
-    const safeId = String(it.id || it.title || 'les').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'les';
+    const safeId = String(it.id || it.title || 'session').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'session';
     await dispatchBg(swTitle, body, `zashflow-rem-${userId}-${iso}-${safeId}-${kind}`);
   }
 
@@ -231,8 +231,8 @@ self.addEventListener('push', (event) => {
       } catch { data = {}; }
     }
     const userId = data.user === 'niza' ? 'niza' : 'zaki';
-    const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'Pengingat Les · ZashFlow';
-    const rawBody = typeof data.body === 'string' && data.body.trim() ? data.body.trim() : 'Waktunya jadwal Les Anda.';
+    const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : 'ZashFlow';
+    const rawBody = typeof data.body === 'string' && data.body.trim() ? data.body.trim() : 'Scheduled reminder.';
     const body = rawBody.replace(/\s*\n+\s*/g, ' · ');
     const iconUrl = new URL(userId === 'niza' ? './icon-pink-any.png?v=6' : './icon-blue-any.png?v=6', self.location.href).href;
     const badgeUrl = new URL('./badge.png?v=1', self.location.href).href;
@@ -259,7 +259,7 @@ self.addEventListener('push', (event) => {
 
     const opts = {
       body,
-      lang: 'id',
+      lang: 'en',
       dir: 'ltr',
       icon: iconUrl,
       badge: badgeUrl,
@@ -268,8 +268,8 @@ self.addEventListener('push', (event) => {
       requireInteraction: true,
       vibrate: silent ? [180, 80, 180] : [300, 120, 300, 120, 450],
       actions: [
-        { action: 'open', title: 'Buka Jadwal' },
-        { action: 'dismiss', title: 'Tutup' }
+        { action: 'open', title: 'Open Schedule' },
+        { action: 'dismiss', title: 'Dismiss' }
       ],
       timestamp: Date.now(),
       data: nData
@@ -374,13 +374,13 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch { return; }
 
-  // API harga pasar (hanya HTTPS ke host allowlist) → Network-Only
+  // Market price APIs (HTTPS allowlist only) -> Network-Only
   if (url.protocol === 'https:' && API_HOSTS.has(url.hostname)) {
     event.respondWith(networkOnly(req));
     return;
   }
 
-  // App Shell (same-origin, hanya berkas statis dikenal) → Stale-While-Revalidate
+  // App Shell (same-origin static assets only) -> Stale-While-Revalidate
   if (url.origin === self.location.origin) {
     const isNav = req.mode === 'navigate';
     const baseName = url.pathname.split('/').pop() || '';
@@ -391,7 +391,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Google Fonts (hanya HTTPS) → Stale-While-Revalidate (runtime)
+  // Google Fonts (HTTPS only) -> Stale-While-Revalidate (runtime)
   if (url.protocol === 'https:' && FONT_HOSTS.has(url.hostname)) {
     event.respondWith(staleWhileRevalidate(event, req, RUNTIME_CACHE, null, false, true));
   }
@@ -421,7 +421,7 @@ async function staleWhileRevalidate(event, req, cacheName, fallbackUrl, ignoreSe
     const fb = await cache.match(fallbackUrl);
     if (fb) return fb;
   }
-  return new Response('ZashFlow sedang offline.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return new Response('ZashFlow is currently offline.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
 
 async function networkOnly(req) {

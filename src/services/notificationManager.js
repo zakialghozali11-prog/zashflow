@@ -8,11 +8,11 @@
   'use strict';
 
   const CHANNEL_ID = 'zashflow_floating_alerts';
-  const CHANNEL_NAME = 'ZashFlow Pengingat Penting';
-  const CHANNEL_DESC = 'Notifikasi melayang untuk jadwal dan pengingat ZashFlow';
+  const CHANNEL_NAME = 'ZashFlow Priority Alerts';
+  const CHANNEL_DESC = 'Floating alerts for schedules and reminders.';
   const TOKEN_KEY = 'zashflow:nativeFcmToken';
   const SETUP_SEEN_KEY = 'zashflow:nativeNotifSetupSeenV4';
-  const DAYS_ID = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  const DAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const WD_MAP = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
   const WIB_OFFSET_MS = 7 * 3600 * 1000;
 
@@ -128,7 +128,7 @@
     const wib = getWibParts(now);
     const midnightUtcMs = Date.UTC(wib.year, wib.month - 1, wib.day, 0, 0, 0, 0) - WIB_OFFSET_MS;
     const nowMs = now.getTime();
-    let dayDelta = (targetDayIdx - wib.dayIdx + 7) % 7;
+    const dayDelta = (targetDayIdx - wib.dayIdx + 7) % 7;
     let fireMs = midnightUtcMs + (dayDelta * 1440 + minuteOfDay) * 60000;
     if (fireMs <= nowMs + 5000) {
       fireMs += 7 * 86400000;
@@ -262,7 +262,7 @@
           }
         });
         await pn.addListener('registrationError', (err) => {
-          lastReadiness.pushError = String(err?.error || err?.message || 'Firebase config belum terpasang');
+          lastReadiness.pushError = String(err?.error || err?.message || 'Firebase config not installed yet');
           if (typeof lastCtx.onReadinessChange === 'function') {
             lastCtx.onReadinessChange({ ...lastReadiness });
           }
@@ -478,7 +478,7 @@
 
         const startMin = parseStartMinutes(timeStr);
         if (startMin === null) continue;
-        const safeId = String(it.id || `${dayIdx}_${i}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 28) || 'les';
+        const safeId = String(it.id || `${dayIdx}_${i}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 28) || 'session';
 
         // 1) Pre-reminder (exact WIB, crosses midnight cleanly if needed)
         const rawPre = startMin - lead;
@@ -488,9 +488,9 @@
 
         notifications.push({
           id: hashNotificationId(`${user}|${dayIdx}|${safeId}|pre`),
-          title: `Pengingat ${title} · ${lead} menit lagi`,
-          body: `${DAYS_ID[dayIdx]} · ${timeStr} · ${userName}`,
-          largeBody: `${DAYS_ID[dayIdx]} · ${timeStr} · ${userName}`,
+          title,
+          body: `${timeStr} · in ${lead} min`,
+          largeBody: `${DAYS_EN[dayIdx]} · ${timeStr} · in ${lead} min`,
           channelId: CHANNEL_ID,
           sound: sound ? 'default' : undefined,
           smallIcon: 'ic_stat_zashflow',
@@ -508,9 +508,9 @@
         const startAt = nextWibOccurrenceDate(dayIdx, startMin, now);
         notifications.push({
           id: hashNotificationId(`${user}|${dayIdx}|${safeId}|start`),
-          title: `Waktunya ${title} Sekarang`,
-          body: `Dimulai sekarang · ${DAYS_ID[dayIdx]} · ${timeStr} · ${userName}`,
-          largeBody: `Dimulai sekarang · ${DAYS_ID[dayIdx]} · ${timeStr} · ${userName}`,
+          title,
+          body: timeStr,
+          largeBody: `${DAYS_EN[dayIdx]} · ${timeStr}`,
           channelId: CHANNEL_ID,
           sound: sound ? 'default' : undefined,
           smallIcon: 'ic_stat_zashflow',
@@ -555,9 +555,9 @@
       await ln.schedule({
         notifications: [{
           id,
-          title: title || 'Pengingat ZashFlow',
-          body: body || 'Waktunya cek jadwal ZashFlow.',
-          largeBody: body || 'Waktunya cek jadwal ZashFlow.',
+          title: title || 'ZashFlow',
+          body: body || 'Scheduled reminder.',
+          largeBody: body || 'Scheduled reminder.',
           channelId: CHANNEL_ID,
           sound: silent ? undefined : 'default',
           smallIcon: 'ic_stat_zashflow',
@@ -583,8 +583,8 @@
     silent = false,
     apiBaseUrl = ''
   } = {}) {
-    const finalTitle = title || 'Tes Notifikasi Melayang · ZashFlow';
-    const finalBody = body || `Halo ${userName}! Pop-up melayang ZashFlow berhasil aktif di perangkat ini.`;
+    const finalTitle = title || 'ZashFlow';
+    const finalBody = body || 'Floating notifications are active.';
 
     if (isCapacitorNative()) {
       const perm = await requestPermissions();
@@ -651,7 +651,9 @@
   async function openFloatingNotificationSettings() {
     const ns = nativeSettings();
     if (ns && typeof ns.openFloatingNotificationSettings === 'function') {
-      try { return await ns.openFloatingNotificationSettings(); } catch { /* noop */ }
+      try { return await ns.openFloatingNotificationSettings(); } catch (err) {
+        return { opened: false, supported: true, error: String(err?.message || err) };
+      }
     }
     if (isLegacyBridge() && typeof window.ZashFlowNative.openFloatingSettings === 'function') {
       try { window.ZashFlowNative.openFloatingSettings(); return { opened: true }; } catch { /* noop */ }
@@ -662,7 +664,9 @@
   async function openBatteryOptimizationSettings() {
     const ns = nativeSettings();
     if (ns && typeof ns.openBatteryOptimizationSettings === 'function') {
-      try { return await ns.openBatteryOptimizationSettings(); } catch { /* noop */ }
+      try { return await ns.openBatteryOptimizationSettings(); } catch (err) {
+        return { opened: false, supported: true, error: String(err?.message || err) };
+      }
     }
     return { opened: false, supported: false };
   }

@@ -33,8 +33,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class ZashFlowNativeSettingsPlugin extends Plugin {
 
     public static final String FLOATING_CHANNEL_ID = "zashflow_floating_alerts";
-    public static final String FLOATING_CHANNEL_NAME = "ZashFlow Pengingat Penting";
-    public static final String FLOATING_CHANNEL_DESC = "Notifikasi melayang untuk jadwal dan pengingat ZashFlow";
+    public static final String FLOATING_CHANNEL_NAME = "ZashFlow Priority Alerts";
+    public static final String FLOATING_CHANNEL_DESC = "Floating alerts for schedules and reminders.";
     public static final String PREFS_NAME = "zashflow_native_prefs";
     public static final String KEY_THEME = "app_theme";
     public static final String KEY_USER = "app_user";
@@ -85,6 +85,7 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
         ensureFloatingChannel(context);
         boolean opened = false;
         String target = "channel";
+        Exception lastError = null;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
@@ -94,7 +95,8 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
                 channelIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(channelIntent);
                 opened = true;
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                lastError = e;
                 opened = false;
             }
         }
@@ -107,7 +109,8 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
                 appIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(appIntent);
                 opened = true;
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                lastError = e;
                 target = "app_details";
                 try {
                     Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
@@ -115,14 +118,22 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
                     details.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(details);
                     opened = true;
-                } catch (Exception ignored2) {
+                } catch (Exception e2) {
+                    lastError = e2;
                     opened = false;
                 }
             }
         }
 
+        if (!opened) {
+            call.reject(lastError != null && lastError.getMessage() != null
+                ? lastError.getMessage()
+                : "Unable to open notification settings");
+            return;
+        }
+
         JSObject ret = new JSObject();
-        ret.put("opened", opened);
+        ret.put("opened", true);
         ret.put("target", target);
         call.resolve(ret);
     }
@@ -133,6 +144,7 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
         Context context = getContext();
         boolean opened = false;
         String target = "request_ignore";
+        Exception lastError = null;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
@@ -141,7 +153,8 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
                 req.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(req);
                 opened = true;
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                lastError = e;
                 opened = false;
             }
 
@@ -152,14 +165,29 @@ public class ZashFlowNativeSettingsPlugin extends Plugin {
                     listIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(listIntent);
                     opened = true;
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    lastError = e;
                     opened = false;
                 }
             }
+        } else {
+            JSObject ret = new JSObject();
+            ret.put("opened", false);
+            ret.put("supported", false);
+            ret.put("target", "unsupported");
+            call.resolve(ret);
+            return;
+        }
+
+        if (!opened) {
+            call.reject(lastError != null && lastError.getMessage() != null
+                ? lastError.getMessage()
+                : "Unable to open battery optimization settings");
+            return;
         }
 
         JSObject ret = new JSObject();
-        ret.put("opened", opened);
+        ret.put("opened", true);
         ret.put("supported", true);
         ret.put("target", target);
         call.resolve(ret);

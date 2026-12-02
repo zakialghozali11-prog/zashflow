@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light" data-user="niza" data-default-user="niza">
+<html lang="en" data-theme="light" data-user="niza" data-default-user="niza">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-e/vIwGT7NoLLNZzVtzVe+OCu6kkM7WT+H8Z2v4VPl30='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VKcDtBfa6FkFamFNXDZn8POqSNCd4sCPbnsMN3EV5vY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>ZashFlow Niza</title>
-  <meta name="description" content="ZashFlow — kelola arus kas pribadi, tabungan emas 24K, jadwal harian, dan pantau harga pasar real-time.">
+  <meta name="description" content="ZashFlow — manage personal cashflow, 24K gold savings, daily schedules, and live market prices.">
   <meta name="theme-color" content="#ffffff" id="metaTheme">
   <meta name="color-scheme" content="only light" id="metaColorScheme">
   <meta name="application-name" content="ZashFlow">
@@ -19,7 +19,7 @@
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="icon-pink.svg?v=8">
   <link id="appShortcutIcon" rel="shortcut icon" type="image/png" href="icon-pink-any.png?v=6">
   <link id="appAppleIcon" rel="apple-touch-icon" sizes="180x180" href="icon-pink.png?v=6">
-  <link id="appManifest" rel="manifest" href="manifest-niza.json?v=7">
+  <link id="appManifest" rel="manifest" href="manifest-niza.json?v=8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="styles.css">
 
   <script>
-    /* Pra-render: tema, user, ikon tab & deteksi perangkat agar tidak berkedip */
+    /* Pre-render: theme, profile, tab icon, and device detection to prevent flash */
     (function () {
       var d = document.documentElement;
       try {
@@ -64,7 +64,7 @@
           var f = document.getElementById('appFavicon'); if (f) f.href = 'icon-pink.svg?v=8';
           var s = document.getElementById('appShortcutIcon'); if (s) s.href = 'icon-pink-any.png?v=6';
           var a = document.getElementById('appAppleIcon'); if (a) a.href = 'icon-pink.png?v=6';
-          var m = document.getElementById('appManifest'); if (m) m.href = 'manifest-niza.json?v=7';
+          var m = document.getElementById('appManifest'); if (m) m.href = 'manifest-niza.json?v=8';
         }
         var logoSrc = isNiza ? (isDark ? 'icon-pink-dark.svg?v=1' : 'icon-pink-light.svg?v=1') : (isDark ? 'icon-dark.svg?v=1' : 'icon-light.svg?v=1');
         var welcomeName = isNiza ? 'Niza' : 'Zaki';
@@ -104,7 +104,7 @@
 <body class="pre">
 
   <!-- ===================== LOADING ANIMATION ===================== -->
-  <div id="splash" class="splash" role="status" aria-label="Memuat ZashFlow">
+  <div id="splash" class="splash" role="status" aria-label="Loading ZashFlow">
     <div class="splash-orb orb-a"></div>
     <div class="splash-orb orb-b"></div>
     <div class="splash-card">
@@ -112,10 +112,10 @@
       <div class="splash-emblem"><img src="icon-pink-light.svg?v=1" data-brand-logo alt="" width="84" height="84"></div>
       <p class="splash-kicker">ZashFlow</p>
       <h1 class="splash-title" id="splashWelcome">Welcome, <span id="splashUserName">Niza</span></h1>
-      <p class="splash-tag">Keuangan · Emas 24K · Jadwal · Market</p>
+      <p class="splash-tag">Finance · Gold 24K · Schedule · Markets</p>
       <div class="splash-progress"><span></span></div>
     </div>
-    <p class="splash-skip">Ketuk untuk melewati</p>
+    <p class="splash-skip">Tap to skip</p>
   </div>
 
   <!-- ===================== SVG SPRITE ===================== -->
@@ -203,7 +203,7 @@
 
   <div class="app" id="app">
 
-    <!-- ===================== SIDEBAR (DESKTOP V10) ===================== -->
+    <!-- ===================== SIDEBAR (DESKTOP) ===================== -->
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <span class="sb-runner" aria-hidden="true"><span class="sb-runner-beam"></span></span>
       <div class="sb-head">
@@ -262,7 +262,7 @@
       <div class="sb-quick" aria-label="Shortcuts">
         <div class="sb-quick-head">
           <span class="sb-quick-title">SHORTCUTS</span>
-          <button class="sb-quick-add ripple" type="button" data-go="finance" data-scroll="financeForm" title="Catat arus kas" aria-label="Catat arus kas">
+          <button class="sb-quick-add ripple" type="button" data-go="finance" data-scroll="financeForm" title="Log cashflow" aria-label="Log cashflow">
             <svg class="ico"><use href="#i-plus"/></svg>
           </button>
         </div>
@@ -300,27 +300,27 @@
       <header class="topbar" id="topbar">
         <div class="tb-title">
           <h2 id="viewTitle">Dashboard</h2>
-          <p id="viewSub">Ringkasan kekayaan, jadwal &amp; pasar hari ini</p>
+          <p id="viewSub">Wealth summary, daily schedule &amp; live markets</p>
         </div>
         <div class="tb-actions">
-          <button class="clock-chip ripple" id="liveClockChip" type="button" data-go="schedule" data-day="today" title="Buka jadwal hari ini — Hari, tanggal &amp; jam WIB tersinkronisasi">
+          <button class="clock-chip ripple" id="liveClockChip" type="button" data-go="schedule" data-day="today" title="Open today's schedule — synchronized WIB date and time">
             <svg class="ico"><use href="#i-clock"/></svg>
             <span data-bind="liveClockTop">—</span>
           </button>
           <span class="live-chip" data-live-chip><span class="live-dot"></span><span data-bind="liveText">Live ON</span><em data-bind="countdown">30s</em></span>
           <button class="btn btn-icon btn-glass refresh-btn ripple" type="button" title="Refresh Market" aria-label="Refresh Market"><svg class="ico"><use href="#i-refresh"/></svg></button>
-          <button class="btn btn-icon btn-glass theme-btn ripple" type="button" title="Ganti Tema" aria-label="Ganti Tema"><svg class="ico"><use href="#i-moon"/></svg></button>
-          <button class="btn btn-icon btn-glass ripple" type="button" data-go="settings" title="Pengaturan" aria-label="Pengaturan"><svg class="ico"><use href="#i-settings"/></svg></button>
-          <button class="btn btn-glass install-btn ripple" type="button" title="Pasang Aplikasi"><svg class="ico"><use href="#i-download"/></svg><span>Pasang App</span></button>
+          <button class="btn btn-icon btn-glass theme-btn ripple" type="button" title="Toggle Theme" aria-label="Toggle Theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+          <button class="btn btn-icon btn-glass ripple" type="button" data-go="settings" title="Settings" aria-label="Settings"><svg class="ico"><use href="#i-settings"/></svg></button>
+          <button class="btn btn-glass install-btn ripple" type="button" title="Install App"><svg class="ico"><use href="#i-download"/></svg><span>Install App</span></button>
         </div>
       </header>
 
       <!-- Mobile top bar -->
       <header class="mtop" id="mtop">
-        <button class="mtop-left user-switch-trigger" id="mobProfileBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Ganti Pengguna">
+        <button class="mtop-left user-switch-trigger" id="mobProfileBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Switch Profile">
           <div class="avatar sm" aria-hidden="true"><span data-bind="avatarInitial">ZK</span><span class="av-online" aria-hidden="true"></span></div>
           <div class="mtop-greet">
-            <span class="mtop-greet-row"><strong data-bind="greeting">Halo, Zaki</strong><svg class="ico mtop-chev" aria-hidden="true"><use href="#i-chev-down"/></svg></span>
+            <span class="mtop-greet-row"><strong data-bind="greeting">Hello, Zaki</strong><svg class="ico mtop-chev" aria-hidden="true"><use href="#i-chev-down"/></svg></span>
             <span class="mtop-sub-row">
               <span class="live-pill" data-live-chip><span class="live-dot"></span><span data-bind="liveText">Live ON</span><em class="m-cd" data-bind="countdown">30s</em></span>
               <span class="mtop-clock" data-bind="liveClockMob">--:-- WIB</span>
@@ -329,14 +329,14 @@
         </button>
         <div class="mtop-actions">
           <button class="mbtn refresh-btn ripple" type="button" aria-label="Refresh Market"><svg class="ico"><use href="#i-refresh"/></svg></button>
-          <button class="mbtn theme-btn ripple" type="button" aria-label="Ganti Tema"><svg class="ico"><use href="#i-moon"/></svg></button>
-          <button class="mbtn settings-mbtn ripple" type="button" data-go="settings" aria-label="Pengaturan"><svg class="ico"><use href="#i-settings"/></svg></button>
-          <button class="mbtn mbtn-app install-btn ripple" type="button" aria-label="Pasang Aplikasi"><svg class="ico"><use href="#i-download"/></svg><span>App</span></button>
+          <button class="mbtn theme-btn ripple" type="button" aria-label="Toggle Theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+          <button class="mbtn settings-mbtn ripple" type="button" data-go="settings" aria-label="Settings"><svg class="ico"><use href="#i-settings"/></svg></button>
+          <button class="mbtn mbtn-app install-btn ripple" type="button" aria-label="Install App"><svg class="ico"><use href="#i-download"/></svg><span>App</span></button>
         </div>
       </header>
 
       <!-- Live ticker -->
-      <div class="ticker reveal" aria-label="Live ticker harga pasar">
+      <div class="ticker reveal" aria-label="Live market price ticker">
         <div class="ticker-track" id="tickerTrack"></div>
       </div>
 
@@ -345,64 +345,64 @@
         <!-- ===================== DASHBOARD ===================== -->
         <section class="view" id="view-dashboard" aria-label="Dashboard">
 
-          <!-- Hero wallet (HP) -->
+          <!-- Hero wallet (Mobile) -->
           <article class="hero-wallet mobile-only reveal">
             <span class="hw-orb" aria-hidden="true"></span>
             <span class="hw-shine" aria-hidden="true"></span>
             <div class="hw-top">
-              <span class="hw-label"><svg class="ico"><use href="#i-wallet"/></svg><span>Total Kekayaan <span data-bind="userName">Zaki</span></span></span>
-              <span class="hw-chip" data-bind="ratioText">0% Tersimpan</span>
+              <span class="hw-label"><svg class="ico"><use href="#i-wallet"/></svg><span>Total Wealth <span data-bind="userName">Zaki</span></span></span>
+              <span class="hw-chip" data-bind="ratioText">0% Saved</span>
             </div>
             <div class="hw-total" data-bind="total">Rp 0</div>
-            <div class="hw-sub" data-bind="totalSub">Kas Rp 0 + Emas Rp 0</div>
+            <div class="hw-sub" data-bind="totalSub">Cash Rp 0 + Gold Rp 0</div>
             <div class="hw-grid">
-              <div><span>Kas Pribadi</span><strong data-bind="kas">Rp 0</strong></div>
-              <div><span>Pengeluaran</span><strong data-bind="expense">Rp 0</strong></div>
-              <div><span>Tabungan Emas</span><strong data-bind="gold">Rp 0</strong></div>
+              <div><span>Personal Cash</span><strong data-bind="kas">Rp 0</strong></div>
+              <div><span>Expenses</span><strong data-bind="expense">Rp 0</strong></div>
+              <div><span>Gold Savings</span><strong data-bind="gold">Rp 0</strong></div>
             </div>
           </article>
 
-          <!-- Quick actions (HP) -->
+          <!-- Quick actions (Mobile) -->
           <div class="quick-actions mobile-only reveal">
-            <button class="qa ripple" data-go="finance" data-scroll="financeForm"><span class="qa-ico"><svg class="ico"><use href="#i-plus"/></svg></span><span>Catat Kas</span></button>
-            <button class="qa ripple" data-go="finance" data-scroll="goldPanel"><span class="qa-ico"><svg class="ico"><use href="#i-gold"/></svg></span><span>Emas 24K</span></button>
-            <button class="qa ripple" data-go="schedule" data-day="today"><span class="qa-ico"><svg class="ico"><use href="#i-calendar"/></svg></span><span>Jadwal</span></button>
-            <button class="qa ripple" data-go="market"><span class="qa-ico"><svg class="ico"><use href="#i-chart"/></svg></span><span>Market</span></button>
+            <button class="qa ripple" data-go="finance" data-scroll="financeForm"><span class="qa-ico"><svg class="ico"><use href="#i-plus"/></svg></span><span>Log Cash</span></button>
+            <button class="qa ripple" data-go="finance" data-scroll="goldPanel"><span class="qa-ico"><svg class="ico"><use href="#i-gold"/></svg></span><span>Gold 24K</span></button>
+            <button class="qa ripple" data-go="schedule" data-day="today"><span class="qa-ico"><svg class="ico"><use href="#i-calendar"/></svg></span><span>Schedule</span></button>
+            <button class="qa ripple" data-go="market"><span class="qa-ico"><svg class="ico"><use href="#i-chart"/></svg></span><span>Markets</span></button>
           </div>
 
           <!-- Stat cards (Desktop) -->
           <div class="stat-grid desktop-only">
             <article class="card stat stat-hero reveal">
               <span class="hw-orb" aria-hidden="true"></span>
-              <div class="stat-head"><span class="stat-ico"><svg class="ico"><use href="#i-sparkle"/></svg></span><span>Total Kekayaan <span data-bind="userName">Zaki</span></span></div>
+              <div class="stat-head"><span class="stat-ico"><svg class="ico"><use href="#i-sparkle"/></svg></span><span>Total Wealth <span data-bind="userName">Zaki</span></span></div>
               <div class="stat-value" data-bind="total">Rp 0</div>
-              <div class="stat-sub" data-bind="totalSub">Kas Rp 0 + Emas Rp 0</div>
+              <div class="stat-sub" data-bind="totalSub">Cash Rp 0 + Gold Rp 0</div>
             </article>
             <article class="card stat reveal">
-              <div class="stat-head"><span class="stat-ico ico-blue"><svg class="ico"><use href="#i-wallet"/></svg></span><span data-bind="kasTitle">Kas Pribadi Zaki</span></div>
+              <div class="stat-head"><span class="stat-ico ico-blue"><svg class="ico"><use href="#i-wallet"/></svg></span><span data-bind="kasTitle">Zaki Personal Cash</span></div>
               <div class="stat-value" data-bind="kas">Rp 0</div>
-              <div class="stat-sub" data-bind="kasMeta">0 pemasukan · 0 pengeluaran</div>
+              <div class="stat-sub" data-bind="kasMeta">0 income · 0 expenses</div>
             </article>
             <article class="card stat reveal">
               <div class="stat-head">
                 <span class="stat-ico ico-gold"><svg class="ico"><use href="#i-gold"/></svg></span>
-                <span data-bind="goldTitle">Tabungan Emas Zaki</span>
-                <button class="gold-pill-btn ripple" type="button" data-go="finance" data-scroll="goldPanel" aria-label="Tambah atau atur tabungan emas"><svg class="ico"><use href="#i-plus"/></svg><span>Atur</span></button>
+                <span data-bind="goldTitle">Zaki Gold Savings</span>
+                <button class="gold-pill-btn ripple" type="button" data-go="finance" data-scroll="goldPanel" aria-label="Manage gold savings"><svg class="ico"><use href="#i-plus"/></svg><span>Manage</span></button>
               </div>
               <div class="stat-value" data-bind="gold">Rp 0</div>
-              <div class="stat-sub" data-bind="goldMeta">0,0000 gr · Antam 24K</div>
+              <div class="stat-sub" data-bind="goldMeta">0.0000 g · Antam 24K</div>
             </article>
           </div>
 
-          <article class="card alloc-card reveal" id="allocCard" aria-label="Alokasi aset">
+          <article class="card alloc-card reveal" id="allocCard" aria-label="Asset allocation">
             <div class="alloc-head">
-              <span class="alloc-title">Alokasi Aset</span>
+              <span class="alloc-title">Asset Allocation</span>
               <div class="alloc-legend" id="allocLegend">
-                <span><i class="ff-dot dot-blue"></i>Kas Pribadi <b data-bind="allocKasPct">0%</b></span>
-                <span><i class="ff-dot dot-gold"></i>Emas 24K <b data-bind="allocGoldPct">0%</b></span>
+                <span><i class="ff-dot dot-blue"></i>Personal Cash <b data-bind="allocKasPct">0%</b></span>
+                <span><i class="ff-dot dot-gold"></i>Gold 24K <b data-bind="allocGoldPct">0%</b></span>
               </div>
             </div>
-            <div class="alloc-track" role="img" aria-label="Rasio kas pribadi dan emas 24K">
+            <div class="alloc-track" role="img" aria-label="Personal cash and 24K gold allocation ratio">
               <span class="alloc-seg kas" id="allocKasBar" style="width:0%"></span>
               <span class="alloc-seg gold" id="allocGoldBar" style="width:0%"></span>
             </div>
@@ -411,24 +411,24 @@
           <div class="dash-grid">
             <article class="card reveal" id="flowPanel">
               <header class="card-head">
-                <div><h3>Pemasukan vs Pengeluaran</h3><p>Grafik real-time arus kas &amp; aset emas</p></div>
-                <span class="badge badge-red" id="ratioBadge" data-bind="ratioText">0% Tersimpan</span>
+                <div><h3>Income vs Expenses</h3><p>Real-time cashflow &amp; gold asset chart</p></div>
+                <span class="badge badge-red" id="ratioBadge" data-bind="ratioText">0% Saved</span>
               </header>
               <div class="flow-figures">
-                <div class="ff"><span class="ff-dot dot-green"></span><span class="ff-label">Pemasukan</span><strong data-bind="income">Rp 0</strong></div>
-                <div class="ff"><span class="ff-dot dot-red"></span><span class="ff-label">Pengeluaran</span><strong data-bind="expense">Rp 0</strong></div>
-                <div class="ff"><span class="ff-dot dot-gold"></span><span class="ff-label">Aset Emas</span><strong data-bind="gold">Rp 0</strong></div>
-                <div class="ff"><span class="ff-dot dot-blue"></span><span class="ff-label">Rasio Tersimpan</span><strong data-bind="ratioPct">0%</strong></div>
+                <div class="ff"><span class="ff-dot dot-green"></span><span class="ff-label">Income</span><strong data-bind="income">Rp 0</strong></div>
+                <div class="ff"><span class="ff-dot dot-red"></span><span class="ff-label">Expenses</span><strong data-bind="expense">Rp 0</strong></div>
+                <div class="ff"><span class="ff-dot dot-gold"></span><span class="ff-label">Gold Assets</span><strong data-bind="gold">Rp 0</strong></div>
+                <div class="ff"><span class="ff-dot dot-blue"></span><span class="ff-label">Savings Rate</span><strong data-bind="ratioPct">0%</strong></div>
               </div>
-              <div class="bar-chart" id="flowChart" role="img" aria-label="Grafik batang pemasukan, pengeluaran, kas bersih dan emas"></div>
+              <div class="bar-chart" id="flowChart" role="img" aria-label="Bar chart of income, expenses, net cash, and gold"></div>
             </article>
 
             <article class="card reveal" id="todayPanel">
               <header class="card-head">
-                <div><h3>Jadwal Hari Ini</h3><p data-bind="todayLabel">—</p></div>
+                <div><h3>Today's Schedule</h3><p data-bind="todayLabel">—</p></div>
                 <div class="today-head-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
                   <span class="next-sess-pill" id="nextSessPill" hidden></span>
-                  <button class="btn btn-ghost btn-sm ripple" data-go="schedule" data-day="week"><svg class="ico"><use href="#i-grid"/></svg><span>Semua Hari</span></button>
+                  <button class="btn btn-ghost btn-sm ripple" data-go="schedule" data-day="week"><svg class="ico"><use href="#i-grid"/></svg><span>All Days</span></button>
                 </div>
               </header>
               <ul class="sched-list" id="todayList"></ul>
@@ -437,7 +437,7 @@
 
           <article class="card reveal" id="marketPanel">
             <header class="card-head">
-              <div><h3>Pantauan Pasar Utama</h3><p class="live-label" data-bind="lastUpdate">Memuat harga…</p></div>
+              <div><h3>Key Markets</h3><p class="live-label" data-bind="lastUpdate">Loading prices…</p></div>
               <div class="head-actions">
                 <button class="btn btn-ghost btn-sm refresh-btn ripple" type="button"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 <button class="btn btn-primary btn-sm ripple" data-go="market"><span>Market Watch</span><svg class="ico"><use href="#i-arrow-right"/></svg></button>
@@ -448,102 +448,102 @@
         </section>
 
         <!-- ===================== FINANCE ===================== -->
-        <section class="view" id="view-finance" aria-label="Keuangan dan Tabungan Emas">
+        <section class="view" id="view-finance" aria-label="Finance and Gold Savings">
           <div class="summary-grid">
             <article class="card sum sum-hero reveal">
-              <span class="sum-label">Total Kekayaan Bersih</span>
+              <span class="sum-label">Total Net Worth</span>
               <strong data-bind="total">Rp 0</strong>
-              <small data-bind="totalSub">Kas Rp 0 + Emas Rp 0</small>
+              <small data-bind="totalSub">Cash Rp 0 + Gold Rp 0</small>
             </article>
             <article class="card sum reveal">
-              <span class="sum-label"><i class="ff-dot dot-blue"></i>Kas Pribadi</span>
+              <span class="sum-label"><i class="ff-dot dot-blue"></i>Personal Cash</span>
               <strong data-bind="kas">Rp 0</strong>
-              <small data-bind="kasMeta">0 pemasukan · 0 pengeluaran</small>
+              <small data-bind="kasMeta">0 income · 0 expenses</small>
             </article>
             <article class="card sum reveal">
-              <span class="sum-label"><i class="ff-dot dot-red"></i>Pengeluaran</span>
+              <span class="sum-label"><i class="ff-dot dot-red"></i>Expenses</span>
               <strong data-bind="expense">Rp 0</strong>
-              <small data-bind="ratioText">0% Tersimpan</small>
+              <small data-bind="ratioText">0% Saved</small>
             </article>
             <article class="card sum sum-gold reveal">
               <div class="sum-gold-top">
-                <span class="sum-label"><i class="ff-dot dot-gold"></i>Tabungan Emas</span>
-                <button class="gold-pill-btn ripple" type="button" id="sumEditGold" aria-label="Edit tabungan emas"><svg class="ico"><use href="#i-pen"/></svg><span>Edit</span></button>
+                <span class="sum-label"><i class="ff-dot dot-gold"></i>Gold Savings</span>
+                <button class="gold-pill-btn ripple" type="button" id="sumEditGold" aria-label="Edit gold savings"><svg class="ico"><use href="#i-pen"/></svg><span>Edit</span></button>
               </div>
               <strong data-bind="gold">Rp 0</strong>
-              <small data-bind="goldGram">≈ 0,0000 gram</small>
+              <small data-bind="goldGram">≈ 0.0000 g</small>
             </article>
           </div>
 
           <div class="fin-grid">
             <article class="card reveal" id="financeForm">
               <header class="card-head">
-                <div><h3>Catat Arus Kas <span data-bind="userName">Zaki</span></h3><p data-bind="txSub">Pemasukan atau pengeluaran Zaki</p></div>
+                <div><h3>Log Cashflow <span data-bind="userName">Zaki</span></h3><p data-bind="txSub">Zaki income or expense</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-pen"/></svg></span>
               </header>
               <form id="txForm" class="form" autocomplete="off" novalidate>
-                <div class="segmented" id="txType" data-value="in" role="radiogroup" aria-label="Jenis transaksi">
+                <div class="segmented" id="txType" data-value="in" role="radiogroup" aria-label="Transaction type">
                   <span class="seg-pill" aria-hidden="true"></span>
-                  <button type="button" role="radio" aria-checked="true" data-value="in"><svg class="ico"><use href="#i-in"/></svg>Pemasukan</button>
-                  <button type="button" role="radio" aria-checked="false" data-value="out"><svg class="ico"><use href="#i-out"/></svg>Pengeluaran</button>
+                  <button type="button" role="radio" aria-checked="true" data-value="in"><svg class="ico"><use href="#i-in"/></svg>Income</button>
+                  <button type="button" role="radio" aria-checked="false" data-value="out"><svg class="ico"><use href="#i-out"/></svg>Expense</button>
                 </div>
 
                 <label class="field">
-                  <span class="field-label">Nominal</span>
-                  <span class="input-wrap has-prefix"><em>Rp</em><input id="txAmount" class="input" inputmode="numeric" placeholder="0" aria-label="Nominal"></span>
+                  <span class="field-label">Amount</span>
+                  <span class="input-wrap has-prefix"><em>Rp</em><input id="txAmount" class="input" inputmode="numeric" placeholder="0" aria-label="Amount"></span>
                 </label>
                 <div class="chips" id="amountChips">
-                  <button type="button" class="chip ripple" data-amt="10000">+10rb</button>
-                  <button type="button" class="chip ripple" data-amt="25000">+25rb</button>
-                  <button type="button" class="chip ripple" data-amt="50000">+50rb</button>
-                  <button type="button" class="chip ripple" data-amt="100000">+100rb</button>
-                  <button type="button" class="chip ripple" data-amt="0">Hapus</button>
+                  <button type="button" class="chip ripple" data-amt="10000">+10K</button>
+                  <button type="button" class="chip ripple" data-amt="25000">+25K</button>
+                  <button type="button" class="chip ripple" data-amt="50000">+50K</button>
+                  <button type="button" class="chip ripple" data-amt="100000">+100K</button>
+                  <button type="button" class="chip ripple" data-amt="0">Clear</button>
                 </div>
 
                 <label class="field">
-                  <span class="field-label">Keterangan</span>
-                  <input id="txDesc" class="input" maxlength="60" placeholder="Contoh: Uang saku mingguan">
+                  <span class="field-label">Description</span>
+                  <input id="txDesc" class="input" maxlength="60" placeholder="Example: Weekly allowance">
                 </label>
 
                 <div class="field-row">
                   <label class="field">
-                    <span class="field-label">Kategori</span>
+                    <span class="field-label">Category</span>
                     <span class="select-wrap"><select id="txCat" class="input"></select></span>
                   </label>
                   <label class="field">
-                    <span class="field-label">Tanggal</span>
+                    <span class="field-label">Date</span>
                     <input id="txDate" class="input" type="date">
                   </label>
                 </div>
 
-                <button class="btn btn-primary btn-block btn-lg ripple" type="submit" id="txSubmit"><svg class="ico"><use href="#i-check"/></svg><span>Simpan Pemasukan</span></button>
+                <button class="btn btn-primary btn-block btn-lg ripple" type="submit" id="txSubmit"><svg class="ico"><use href="#i-check"/></svg><span>Save Income</span></button>
               </form>
             </article>
 
             <article class="card reveal" id="txHistory">
               <header class="card-head">
-                <div><h3>Riwayat Arus Kas</h3><p data-bind="txCount">2 transaksi</p></div>
+                <div><h3>Cashflow History</h3><p data-bind="txCount">2 transactions</p></div>
                 <div class="pills sm" id="txFilter" role="tablist">
-                  <button class="active" data-f="all">Semua</button>
-                  <button data-f="in">Masuk</button>
-                  <button data-f="out">Keluar</button>
+                  <button class="active" data-f="all">All</button>
+                  <button data-f="in">In</button>
+                  <button data-f="out">Out</button>
                 </div>
               </header>
               <ul class="tx-list" id="txList"></ul>
               <footer class="card-foot between">
                 <div class="foot-backup-btns">
-                  <button class="btn btn-ghost btn-sm ripple" id="finExportBtn" type="button"><svg class="ico"><use href="#i-download"/></svg><span>Ekspor JSON (<span data-bind="userName">Zaki</span>)</span></button>
-                  <button class="btn btn-ghost btn-sm ripple" id="finImportBtn" type="button"><svg class="ico"><use href="#i-upload"/></svg><span>Impor JSON</span></button>
+                  <button class="btn btn-ghost btn-sm ripple" id="finExportBtn" type="button"><svg class="ico"><use href="#i-download"/></svg><span>Export JSON (<span data-bind="userName">Zaki</span>)</span></button>
+                  <button class="btn btn-ghost btn-sm ripple" id="finImportBtn" type="button"><svg class="ico"><use href="#i-upload"/></svg><span>Import JSON</span></button>
                 </div>
-                <button class="btn btn-ghost btn-sm ripple" id="resetProfile" type="button"><svg class="ico"><use href="#i-reset"/></svg><span>Reset Saldo <span data-bind="userName">Zaki</span></span></button>
+                <button class="btn btn-ghost btn-sm ripple" id="resetProfile" type="button"><svg class="ico"><use href="#i-reset"/></svg><span>Reset Balance (<span data-bind="userName">Zaki</span>)</span></button>
               </footer>
             </article>
           </div>
 
           <article class="card reveal" id="goalsPanel">
             <header class="card-head">
-              <div><h3>Target Tabungan</h3><p id="goalsSub">Progres target finansial &amp; tabungan emas</p></div>
-              <button class="btn btn-primary btn-sm ripple" id="addGoalBtn" type="button"><svg class="ico"><use href="#i-plus"/></svg><span>Tambah Target</span></button>
+              <div><h3>Savings Goals</h3><p id="goalsSub">Financial goals &amp; gold savings progress</p></div>
+              <button class="btn btn-primary btn-sm ripple" id="addGoalBtn" type="button"><svg class="ico"><use href="#i-plus"/></svg><span>Add Goal</span></button>
             </header>
             <div class="goals-grid" id="goalsList"></div>
           </article>
@@ -551,23 +551,23 @@
           <article class="card reveal" id="goldPanel">
             <header class="card-head">
               <div>
-                <h3 data-bind="goldTitle">Tabungan Emas Zaki</h3>
-                <p data-bind="calcNote">Kurs Antam 24K: Rp 2.505.000/gr</p>
+                <h3 data-bind="goldTitle">Zaki Gold Savings</h3>
+                <p data-bind="calcNote">Antam 24K Rate: Rp 2,505,000/g</p>
               </div>
               <div class="head-actions">
-                <button type="button" class="btn btn-ghost btn-sm ripple" data-go="market" data-asset="ANTAM"><svg class="ico"><use href="#i-chart"/></svg><span>Grafik Antam</span></button>
+                <button type="button" class="btn btn-ghost btn-sm ripple" data-go="market" data-asset="ANTAM"><svg class="ico"><use href="#i-chart"/></svg><span>Antam Chart</span></button>
                 <span class="head-ico gold"><svg class="ico"><use href="#i-gold"/></svg></span>
               </div>
             </header>
-            <div class="gold-spot-strip" aria-label="Perbandingan harga emas dunia dan Antam">
+            <div class="gold-spot-strip" aria-label="Global spot gold and Antam price comparison">
               <div class="gs-tile">
                 <div class="gs-left">
                   <span class="asset-logo sm" data-logo="XAUUSD"></span>
-                  <div><b>Spot Dunia</b><small data-bind="spotOz">$3,588.00 / troy oz</small></div>
+                  <div><b>Global Spot</b><small data-bind="spotOz">$3,588.00 / troy oz</small></div>
                 </div>
                 <div class="gs-right">
-                  <strong data-bind="spotGrIdr">≈ Rp 0/gr</strong>
-                  <small data-bind="spotGrUsd">$0.00/gr</small>
+                  <strong data-bind="spotGrIdr">≈ Rp 0/g</strong>
+                  <small data-bind="spotGrUsd">$0.00/g</small>
                 </div>
               </div>
               <span class="gs-vs" aria-hidden="true">VS</span>
@@ -577,8 +577,8 @@
                   <div><b>Antam 24K</b><small data-bind="antamPremium">Premium vs spot</small></div>
                 </div>
                 <div class="gs-right">
-                  <strong data-bind="antamPrice">Rp 2.505.000</strong>
-                  <small>Fisik 24K / gr</small>
+                  <strong data-bind="antamPrice">Rp 2,505,000</strong>
+                  <small>Physical 24K / g</small>
                 </div>
               </div>
             </div>
@@ -586,56 +586,56 @@
               <div class="gm-summary gold-inline-sum">
                 <div class="gm-bal">
                   <div class="gm-bal-top">
-                    <span>Saldo Emas Saat Ini</span>
-                    <button class="gold-pill-btn ripple" type="button" id="goldEditBtn" aria-label="Edit saldo emas"><svg class="ico"><use href="#i-pen"/></svg><span>Edit</span></button>
+                    <span>Current Gold Balance</span>
+                    <button class="gold-pill-btn ripple" type="button" id="goldEditBtn" aria-label="Edit gold balance"><svg class="ico"><use href="#i-pen"/></svg><span>Edit</span></button>
                   </div>
                   <strong data-bind="gold">Rp 0</strong>
-                  <small data-bind="goldGram">≈ 0,0000 gram</small>
+                  <small data-bind="goldGram">≈ 0.0000 g</small>
                   <div class="gold-pl" id="goldPL" hidden></div>
                 </div>
                 <div class="gm-prog">
-                  <div class="gm-prog-head"><span data-bind="goalLabel">Menuju 1 gram</span><b data-bind="goalPct">0%</b></div>
+                  <div class="gm-prog-head"><span data-bind="goalLabel">Towards 1 gram</span><b data-bind="goalPct">0%</b></div>
                   <div class="gm-bar"><span id="goalBar"></span></div>
                 </div>
-                <p class="gm-note">Tersimpan otomatis di akun <b data-bind="userName">Zaki</b> &amp; langsung menambah Total Kekayaan Bersih.</p>
+                <p class="gm-note">Saved automatically to <b data-bind="userName">Zaki</b>'s account and added to Total Net Worth.</p>
               </div>
               <form id="goldForm" class="form" autocomplete="off" novalidate>
-                <div class="pills gm-mode" id="goldMode" role="tablist" aria-label="Mode ubah tabungan emas">
-                  <button type="button" class="active" data-gmode="add">+ Tambah</button>
-                  <button type="button" data-gmode="sub">− Kurangi</button>
-                  <button type="button" data-gmode="set">Edit Saldo</button>
+                <div class="pills gm-mode" id="goldMode" role="tablist" aria-label="Gold savings adjustment mode">
+                  <button type="button" class="active" data-gmode="add">+ Add</button>
+                  <button type="button" data-gmode="sub">− Subtract</button>
+                  <button type="button" data-gmode="set">Set Balance</button>
                 </div>
                 <label class="field">
-                  <span class="field-label" id="goldFieldLabel">Nominal Tambahan (Rp)</span>
-                  <span class="input-wrap has-prefix"><em>Rp</em><input id="goldInput" class="input" inputmode="numeric" placeholder="0" aria-label="Nominal tabungan emas"></span>
+                  <span class="field-label" id="goldFieldLabel">Additional Amount (Rp)</span>
+                  <span class="input-wrap has-prefix"><em>Rp</em><input id="goldInput" class="input" inputmode="numeric" placeholder="0" aria-label="Gold savings amount"></span>
                 </label>
                 <div class="chips" id="goldChips">
-                  <button type="button" class="chip ripple" data-gamt="50000">+50rb</button>
-                  <button type="button" class="chip ripple" data-gamt="100000">+100rb</button>
-                  <button type="button" class="chip ripple" data-gamt="250000">+250rb</button>
-                  <button type="button" class="chip ripple" data-gamt="500000">+500rb</button>
-                  <button type="button" class="chip ripple" data-gamt="0">Hapus</button>
+                  <button type="button" class="chip ripple" data-gamt="50000">+50K</button>
+                  <button type="button" class="chip ripple" data-gamt="100000">+100K</button>
+                  <button type="button" class="chip ripple" data-gamt="250000">+250K</button>
+                  <button type="button" class="chip ripple" data-gamt="500000">+500K</button>
+                  <button type="button" class="chip ripple" data-gamt="0">Clear</button>
                 </div>
-                <p class="gm-preview" id="goldPreview">Masukkan nominal untuk melihat estimasi gram emas.</p>
-                <button class="btn btn-primary btn-block btn-lg ripple" type="submit" id="goldSubmit"><svg class="ico"><use href="#i-check"/></svg><span>Tambah ke Tabungan Emas</span></button>
+                <p class="gm-preview" id="goldPreview">Enter an amount to see estimated gold grams.</p>
+                <button class="btn btn-primary btn-block btn-lg ripple" type="submit" id="goldSubmit"><svg class="ico"><use href="#i-check"/></svg><span>Add to Gold Savings</span></button>
               </form>
             </div>
-            <div class="gold-conv-bar" aria-label="Konverter Rupiah ke Gram Emas 24K">
+            <div class="gold-conv-bar" aria-label="Rupiah to 24K Gold Grams Converter">
               <label class="field">
-                <span class="field-label">Konverter Cepat (Rupiah)</span>
-                <span class="input-wrap has-prefix"><em>Rp</em><input id="calcIdr" class="input" inputmode="numeric" placeholder="0" aria-label="Konverter rupiah ke gram emas"></span>
+                <span class="field-label">Quick Converter (Rupiah)</span>
+                <span class="input-wrap has-prefix"><em>Rp</em><input id="calcIdr" class="input" inputmode="numeric" placeholder="0" aria-label="Convert Rupiah to gold grams"></span>
               </label>
-              <button class="calc-swap ripple" id="calcSwap" type="button" title="Tukar arah konversi" aria-label="Tukar Rupiah dan Gram"><svg class="ico"><use href="#i-swap"/></svg></button>
+              <button class="calc-swap ripple" id="calcSwap" type="button" title="Swap conversion direction" aria-label="Swap Rupiah and Grams"><svg class="ico"><use href="#i-swap"/></svg></button>
               <label class="field">
-                <span class="field-label">Setara Emas 24K (Gram)</span>
-                <span class="input-wrap has-suffix"><input id="calcGram" class="input" inputmode="decimal" placeholder="0" aria-label="Konverter gram emas ke rupiah"><em>gr</em></span>
+                <span class="field-label">24K Gold Equivalent (Grams)</span>
+                <span class="input-wrap has-suffix"><input id="calcGram" class="input" inputmode="decimal" placeholder="0" aria-label="Convert gold grams to Rupiah"><em>g</em></span>
               </label>
             </div>
           </article>
 
           <article class="card reveal" id="finMarketPanel">
             <header class="card-head">
-              <div><h3>Pantauan Pasar Utama</h3><p class="live-label" data-bind="lastUpdate">Memuat harga…</p></div>
+              <div><h3>Key Markets</h3><p class="live-label" data-bind="lastUpdate">Loading prices…</p></div>
               <div class="head-actions">
                 <button class="btn btn-ghost btn-sm refresh-btn ripple" type="button"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 <button class="btn btn-primary btn-sm ripple" data-go="market"><span>Market Watch</span><svg class="ico"><use href="#i-arrow-right"/></svg></button>
@@ -646,47 +646,47 @@
         </section>
 
         <!-- ===================== SCHEDULE ===================== -->
-        <section class="view" id="view-schedule" aria-label="Jadwal Harian Zaki">
+        <section class="view" id="view-schedule" aria-label="Daily Schedule">
           <div class="card day-tabs-card reveal">
             <div class="day-tabs" id="dayTabs" role="tablist"></div>
           </div>
 
-          <article class="card les-remind-card reveal" id="lesRemindCard" aria-label="Pengingat Jadwal">
+          <article class="card les-remind-card reveal" id="lesRemindCard" aria-label="Schedule Reminders">
             <div class="lr-top">
               <div class="lr-info">
                 <span class="lr-ico" aria-hidden="true"><svg class="ico"><use href="#i-bell"/></svg></span>
                 <div class="lr-text">
                   <div class="lr-head">
-                    <strong>Pengingat Jadwal Les <span data-bind="userName">Zaki</span></strong>
-                    <span class="lr-clock" title="Jam WIB saat ini"><svg class="ico"><use href="#i-clock"/></svg><span data-bind="liveClockTime">--:--:-- WIB</span></span>
+                    <strong>Schedule Reminders · <span data-bind="userName">Zaki</span></strong>
+                    <span class="lr-clock" title="Current WIB time"><svg class="ico"><use href="#i-clock"/></svg><span data-bind="liveClockTime">--:--:-- WIB</span></span>
                   </div>
-                  <small id="lesNextText">Memuat jadwal Les terdekat…</small>
+                  <small id="lesNextText">Loading upcoming session…</small>
                 </div>
               </div>
               <div class="lr-controls">
-                <span class="select-wrap compact"><select id="lesLeadSelect" class="input" aria-label="Waktu pengingat sebelum jadwal">
-                  <option value="10">10 menit sebelum</option>
-                  <option value="15" selected>15 menit sebelum</option>
-                  <option value="30">30 menit sebelum</option>
-                  <option value="60">60 menit sebelum</option>
+                <span class="select-wrap compact"><select id="lesLeadSelect" class="input" aria-label="Reminder lead time">
+                  <option value="10">10 minutes before</option>
+                  <option value="15" selected>15 minutes before</option>
+                  <option value="30">30 minutes before</option>
+                  <option value="60">60 minutes before</option>
                 </select></span>
-                <button class="btn btn-ghost btn-sm ripple" id="lesSoundBtn" type="button" aria-pressed="true" title="Aktifkan / matikan suara notifikasi"><svg class="ico"><use href="#i-volume"/></svg><span>Suara</span></button>
-                <button class="btn btn-primary btn-sm ripple" id="lesPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Aktifkan Notif</span></button>
-                <button class="btn btn-ghost btn-sm ripple" id="lesSetupFloatBtn" type="button" title="Setup & Diagnostik Notifikasi Melayang"><svg class="ico"><use href="#i-sliders"/></svg><span>Notif Melayang</span></button>
-                <button class="btn btn-ghost btn-sm ripple" id="lesTestBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Tes Notif</span></button>
-                <button class="switch" id="lesRemindToggle" type="button" role="switch" aria-checked="true" aria-label="Aktifkan pengingat jadwal"><span></span></button>
+                <button class="btn btn-ghost btn-sm ripple" id="lesSoundBtn" type="button" aria-pressed="true" title="Toggle notification sound"><svg class="ico"><use href="#i-volume"/></svg><span>Sound</span></button>
+                <button class="btn btn-primary btn-sm ripple" id="lesPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Enable Alerts</span></button>
+                <button class="btn btn-ghost btn-sm ripple" id="lesSetupFloatBtn" type="button" title="Notification Setup and Diagnostics"><svg class="ico"><use href="#i-sliders"/></svg><span>Notification Setup</span></button>
+                <button class="btn btn-ghost btn-sm ripple" id="lesTestBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Test Alert</span></button>
+                <button class="switch" id="lesRemindToggle" type="button" role="switch" aria-checked="true" aria-label="Toggle schedule reminders"><span></span></button>
               </div>
             </div>
             <p class="lr-hint" id="lesPermHint" hidden></p>
-            <div class="lr-chips" id="lesAllChips" aria-label="Daftar jadwal berwaktu aktif"></div>
+            <div class="lr-chips" id="lesAllChips" aria-label="Active timed schedule items"></div>
           </article>
 
           <div class="sched-grid">
             <div class="sched-main">
               <article class="card reveal" id="dayPanel">
                 <header class="card-head">
-                  <div><h3 id="dayTitle">Senin</h3><p id="daySub">4 kegiatan</p></div>
-                  <span class="badge badge-blue" id="dayTodayBadge" hidden>Hari ini</span>
+                  <div><h3 id="dayTitle">Monday</h3><p id="daySub">4 activities</p></div>
+                  <span class="badge badge-blue" id="dayTodayBadge" hidden>Today</span>
                 </header>
                 <ul class="sched-list editable" id="dayList"></ul>
               </article>
@@ -695,33 +695,33 @@
 
             <article class="card reveal" id="schedForm">
               <header class="card-head">
-                <div><h3>Tambah Jadwal</h3><p>Tersimpan permanen di perangkat</p></div>
+                <div><h3>Add Schedule</h3><p>Saved permanently on this device</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-plus"/></svg></span>
               </header>
               <form id="addSchedForm" class="form" autocomplete="off">
                 <label class="field">
-                  <span class="field-label">Hari</span>
+                  <span class="field-label">Day</span>
                   <span class="select-wrap"><select id="sDay" class="input"></select></span>
                 </label>
                 <label class="field">
-                  <span class="field-label">Nama Kegiatan</span>
-                  <input id="sTitle" class="input" maxlength="40" placeholder="Contoh: Bahasa Inggris" required>
+                  <span class="field-label">Activity Name</span>
+                  <input id="sTitle" class="input" maxlength="40" placeholder="Example: English Class" required>
                 </label>
                 <label class="field">
-                  <span class="field-label">Jenis</span>
+                  <span class="field-label">Type</span>
                   <span class="select-wrap"><select id="sType" class="input">
-                    <option value="subject">Pelajaran</option>
-                    <option value="les">Les</option>
+                    <option value="subject">Subject</option>
+                    <option value="les">Tutoring</option>
                     <option value="ppa">PPA</option>
-                    <option value="vibe">Rutin Harian</option>
-                    <option value="custom">Kegiatan Lain</option>
+                    <option value="vibe">Daily Routine</option>
+                    <option value="custom">Other Activity</option>
                   </select></span>
                 </label>
                 <div class="field-row">
-                  <label class="field"><span class="field-label">Mulai <i>(opsional)</i></span><input id="sStart" class="input" type="time"></label>
-                  <label class="field"><span class="field-label">Selesai <i>(opsional)</i></span><input id="sEnd" class="input" type="time"></label>
+                  <label class="field"><span class="field-label">Start <i>(optional)</i></span><input id="sStart" class="input" type="time"></label>
+                  <label class="field"><span class="field-label">End <i>(optional)</i></span><input id="sEnd" class="input" type="time"></label>
                 </div>
-                <button class="btn btn-primary btn-block btn-lg ripple" type="submit"><svg class="ico"><use href="#i-plus"/></svg>Tambah ke Jadwal</button>
+                <button class="btn btn-primary btn-block btn-lg ripple" type="submit"><svg class="ico"><use href="#i-plus"/></svg>Add to Schedule</button>
               </form>
             </article>
           </div>
@@ -732,20 +732,20 @@
           <div class="card market-bar reveal">
             <div class="mb-status">
               <span class="mb-pulse" data-live-chip><span class="live-dot"></span></span>
-              <div><strong data-bind="liveText">Live ON</strong><small data-bind="lastUpdate">Memuat harga…</small></div>
+              <div><strong data-bind="liveText">Live ON</strong><small data-bind="lastUpdate">Loading prices…</small></div>
             </div>
-            <div class="mb-countdown" title="Auto-refresh berikutnya">
+            <div class="mb-countdown" title="Next auto-refresh">
               <svg viewBox="0 0 40 40" class="cd-ring"><circle cx="20" cy="20" r="16" class="cd-bg"/><circle cx="20" cy="20" r="16" class="cd-fg" id="cdRing"/></svg>
               <span class="cd-num" data-bind="countdownNum">30</span>
             </div>
             <div class="mb-controls">
-              <span class="select-wrap compact"><select id="liveInterval" class="input" aria-label="Interval auto-refresh">
-                <option value="30" selected>30 dtk</option>
-                <option value="60">1 menit</option>
-                <option value="120">2 menit</option>
-                <option value="300">5 menit</option>
+              <span class="select-wrap compact"><select id="liveInterval" class="input" aria-label="Auto-refresh interval">
+                <option value="30" selected>30 sec</option>
+                <option value="60">1 min</option>
+                <option value="120">2 min</option>
+                <option value="300">5 min</option>
               </select></span>
-              <button class="btn btn-ghost btn-sm ripple" id="livePause" type="button"><svg class="ico"><use href="#i-pause"/></svg><span>Jeda</span></button>
+              <button class="btn btn-ghost btn-sm ripple" id="livePause" type="button"><svg class="ico"><use href="#i-pause"/></svg><span>Pause</span></button>
               <button class="btn btn-primary btn-sm refresh-btn ripple" type="button"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh Market</span></button>
             </div>
           </div>
@@ -755,40 +755,40 @@
               <header class="chart-head">
                 <div class="ch-asset">
                   <span class="asset-logo lg" id="chLogo"></span>
-                  <div><h3 id="chName">Emas Antam 24K</h3><p id="chSym">ANTAM 1g · Emas</p></div>
+                  <div><h3 id="chName">Antam 24K Gold</h3><p id="chSym">ANTAM 1g · Gold</p></div>
                 </div>
                 <div class="ch-price">
                   <strong id="chPrice">—</strong>
-                  <span class="chg" id="chChange">0,00%</span>
+                  <span class="chg" id="chChange">0.00%</span>
                 </div>
               </header>
               <div class="chart-toolbar">
                 <div class="pills" id="rangePills" role="tablist">
-                  <button class="active" data-range="1D">1 Hari</button>
-                  <button data-range="1W">1 Minggu</button>
-                  <button data-range="1M">1 Bulan</button>
+                  <button class="active" data-range="1D">1 Day</button>
+                  <button data-range="1W">1 Week</button>
+                  <button data-range="1M">1 Month</button>
                 </div>
                 <span class="src-chip" id="chSource">Live API</span>
               </div>
               <div class="chart-wrap" id="mainChart"></div>
               <div class="chart-stats">
-                <div><span>Pembukaan</span><strong id="stOpen">—</strong></div>
-                <div><span>Tertinggi</span><strong id="stHigh">—</strong></div>
-                <div><span>Terendah</span><strong id="stLow">—</strong></div>
-                <div><span>Perubahan</span><strong id="stDiff">—</strong></div>
+                <div><span>Open</span><strong id="stOpen">—</strong></div>
+                <div><span>High</span><strong id="stHigh">—</strong></div>
+                <div><span>Low</span><strong id="stLow">—</strong></div>
+                <div><span>Change</span><strong id="stDiff">—</strong></div>
               </div>
             </article>
 
             <article class="card watch-card reveal">
               <header class="card-head">
-                <div><h3>Watchlist</h3><p>12 aset · ketuk untuk grafik</p></div>
+                <div><h3>Watchlist</h3><p>12 assets · tap for chart</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-layers"/></svg></span>
               </header>
-              <div class="pills sm wl-filters" id="wlFilters" role="tablist" aria-label="Filter kategori aset">
-                <button type="button" class="active" data-wlg="all">Semua (12)</button>
-                <button type="button" data-wlg="gold">Emas</button>
+              <div class="pills sm wl-filters" id="wlFilters" role="tablist" aria-label="Asset category filter">
+                <button type="button" class="active" data-wlg="all">All (12)</button>
+                <button type="button" data-wlg="gold">Gold</button>
                 <button type="button" data-wlg="trade">Trading &amp; Forex</button>
-                <button type="button" data-wlg="stock">Saham</button>
+                <button type="button" data-wlg="stock">Stocks</button>
               </div>
               <div class="watchlist" id="watchlist"></div>
             </article>
@@ -796,14 +796,14 @@
         </section>
 
         <!-- ===================== NEWS ===================== -->
-        <section class="view" id="view-news" aria-label="Berita Pasar">
+        <section class="view" id="view-news" aria-label="Market News">
           <div class="card news-toolbar reveal">
             <div class="pills" id="newsFilters" role="tablist">
-              <button class="active" data-cat="all">Semua</button>
-              <button data-cat="Emas">Emas</button>
-              <button data-cat="Saham">Saham</button>
-              <button data-cat="Kripto">Kripto</button>
-              <button data-cat="Makro">Makro</button>
+              <button class="active" data-cat="all">All</button>
+              <button data-cat="Gold">Gold</button>
+              <button data-cat="Stocks">Stocks</button>
+              <button data-cat="Crypto">Crypto</button>
+              <button data-cat="Macro">Macro</button>
             </div>
             <button class="btn btn-primary btn-sm ripple read-all-btn" type="button"><svg class="ico"><use href="#i-book-open"/></svg><span>Read All News</span></button>
           </div>
@@ -812,47 +812,47 @@
         </section>
 
         <!-- ===================== SETTINGS ===================== -->
-        <section class="view" id="view-settings" aria-label="Pengaturan">
+        <section class="view" id="view-settings" aria-label="Settings">
           <div class="settings-grid">
-            <!-- Tampilan & Liquid Glass -->
+            <!-- Appearance & Liquid Glass -->
             <article class="card reveal">
               <header class="card-head">
-                <div><h3>Tampilan &amp; Liquid Glass</h3><p>Sesuaikan tema, kejernihan kaca &amp; animasi</p></div>
+                <div><h3>Appearance &amp; Liquid Glass</h3><p>Customize theme, glass clarity &amp; motion</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-sliders"/></svg></span>
               </header>
               <div class="set-list">
                 <div class="set-row">
-                  <div class="set-info"><strong>Mode Tema</strong><small data-bind="themeDesc">Putih Biru Muda (Terang) atau Deep Ocean Blue (Gelap)</small></div>
+                  <div class="set-info"><strong>Theme Mode</strong><small data-bind="themeDesc">Light Blue &amp; White (Light) or Deep Ocean Blue (Dark)</small></div>
                   <div class="pills sm" id="setThemePills" role="tablist">
-                    <button type="button" data-set-theme="light">Terang</button>
-                    <button type="button" data-set-theme="dark">Gelap</button>
+                    <button type="button" data-set-theme="light">Light</button>
+                    <button type="button" data-set-theme="dark">Dark</button>
                   </div>
                 </div>
                 <div class="set-row">
-                  <div class="set-info"><strong>Intensitas Liquid Glass</strong><small>Atur tingkat transparansi &amp; kilau refraksi kaca</small></div>
+                  <div class="set-info"><strong>Liquid Glass Intensity</strong><small>Adjust glass translucency &amp; specular refraction</small></div>
                   <div class="pills sm" id="setGlassPills" role="tablist">
-                    <button type="button" data-set-glass="soft">Halus</button>
+                    <button type="button" data-set-glass="soft">Soft</button>
                     <button type="button" data-set-glass="liquid">Liquid</button>
                     <button type="button" data-set-glass="ultra">Ultra</button>
                   </div>
                 </div>
                 <div class="set-row">
-                  <div class="set-info"><strong>Efek Gerak Halus</strong><small>Matikan untuk mode hemat baterai di HP</small></div>
-                  <button class="switch" id="setMotionToggle" type="button" role="switch" aria-checked="true" aria-label="Efek gerak halus"><span></span></button>
+                  <div class="set-info"><strong>Smooth Motion</strong><small>Turn off to conserve battery on mobile</small></div>
+                  <button class="switch" id="setMotionToggle" type="button" role="switch" aria-checked="true" aria-label="Smooth motion"><span></span></button>
                 </div>
               </div>
             </article>
 
-            <!-- Profil & Pengguna -->
+            <!-- Profile & Account -->
             <article class="card reveal">
               <header class="card-head">
-                <div><h3>Profil &amp; Pengguna</h3><p>Ganti akun Zaki / Niza &amp; target tabungan emas</p></div>
+                <div><h3>Profile &amp; Account</h3><p>Switch Zaki / Niza profile &amp; gold savings target</p></div>
                 <div class="avatar sm" aria-hidden="true"><span data-bind="avatarInitial">Z</span></div>
               </header>
               <form id="setProfileForm" class="form" autocomplete="off">
                 <div class="field">
-                  <span class="field-label">Pilih Pengguna</span>
-                  <div class="user-cards" id="setUserCards" role="radiogroup" aria-label="Pilih pengguna">
+                  <span class="field-label">Select Profile</span>
+                  <div class="user-cards" id="setUserCards" role="radiogroup" aria-label="Select profile">
                     <button type="button" class="user-card ripple" data-pick-user="zaki" role="radio" aria-checked="true">
                       <span class="uc-av uc-zaki">Z</span>
                       <span class="uc-info"><strong>Zaki</strong></span>
@@ -866,82 +866,82 @@
                   </div>
                 </div>
                 <label class="field">
-                  <span class="field-label">Target Tabungan Emas</span>
+                  <span class="field-label">Gold Savings Target</span>
                   <span class="select-wrap"><select id="setGoldGoal" class="input">
-                    <option value="0">Otomatis (bertahap per 1 gram)</option>
+                    <option value="0">Automatic (1 gram steps)</option>
                     <option value="1">1 gram</option>
-                    <option value="2">2 gram</option>
-                    <option value="5">5 gram</option>
-                    <option value="10">10 gram</option>
+                    <option value="2">2 grams</option>
+                    <option value="5">5 grams</option>
+                    <option value="10">10 grams</option>
                   </select></span>
                 </label>
-                <button class="btn btn-primary btn-block ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Simpan Target</span></button>
+                <button class="btn btn-primary btn-block ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Save Target</span></button>
               </form>
             </article>
 
             <!-- Market Watch -->
             <article class="card reveal">
               <header class="card-head">
-                <div><h3>Pemantauan Pasar</h3><p>Kontrol pembaruan harga live &amp; cache pasar</p></div>
+                <div><h3>Market Watch</h3><p>Control live price updates &amp; market cache</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-chart"/></svg></span>
               </header>
               <div class="set-list">
                 <div class="set-row">
-                  <div class="set-info"><strong>Auto-Refresh Live Market</strong><small>Perbarui harga 12 aset secara otomatis</small></div>
-                  <button class="switch" id="setLiveToggle" type="button" role="switch" aria-checked="true" aria-label="Auto-refresh pasar"><span></span></button>
+                  <div class="set-info"><strong>Live Market Auto-Refresh</strong><small>Update prices for 12 assets automatically</small></div>
+                  <button class="switch" id="setLiveToggle" type="button" role="switch" aria-checked="true" aria-label="Live market auto-refresh"><span></span></button>
                 </div>
                 <div class="set-row">
-                  <div class="set-info"><strong>Interval Auto-Refresh</strong><small>Frekuensi pembaruan data pasar</small></div>
-                  <span class="select-wrap compact"><select id="setInterval" class="input" aria-label="Interval auto-refresh">
-                    <option value="30" selected>30 detik</option>
-                    <option value="60">1 menit</option>
-                    <option value="120">2 menit</option>
-                    <option value="300">5 menit</option>
+                  <div class="set-info"><strong>Auto-Refresh Interval</strong><small>Market data update frequency</small></div>
+                  <span class="select-wrap compact"><select id="setInterval" class="input" aria-label="Auto-refresh interval">
+                    <option value="30" selected>30 seconds</option>
+                    <option value="60">1 minute</option>
+                    <option value="120">2 minutes</option>
+                    <option value="300">5 minutes</option>
                   </select></span>
                 </div>
                 <div class="set-row">
-                  <div class="set-info"><strong>Segarkan Cache Pasar</strong><small data-bind="lastUpdate">Memuat harga…</small></div>
-                  <button class="btn btn-ghost btn-sm ripple" id="setClearMarket" type="button"><svg class="ico"><use href="#i-refresh"/></svg>Muat Ulang</button>
+                  <div class="set-info"><strong>Refresh Market Cache</strong><small data-bind="lastUpdate">Loading prices…</small></div>
+                  <button class="btn btn-ghost btn-sm ripple" id="setClearMarket" type="button"><svg class="ico"><use href="#i-refresh"/></svg>Reload</button>
                 </div>
               </div>
             </article>
 
-            <!-- Aktifkan Notif Melayang (Floating) -->
+            <!-- Notification Setup -->
             <article class="card reveal" id="setNotifSetupCard">
               <header class="card-head">
-                <div><h3>Aktifkan Notif Melayang (Floating)</h3><p>Setup notifikasi melayang ala WhatsApp &amp; diagnostik perangkat</p></div>
-                <span class="badge badge-amber" id="setNotifStatusBadge">Periksa Status</span>
+                <div><h3>Notification Setup</h3><p>WhatsApp-style floating alerts &amp; device diagnostics</p></div>
+                <span class="badge badge-amber" id="setNotifStatusBadge">Check Settings</span>
               </header>
               <div class="set-list">
                 <div class="set-row">
-                  <div class="set-info"><strong>Izin &amp; Channel Prioritas Tinggi</strong><small id="setNotifSummary">Pastikan notifikasi melayang &amp; baterai tanpa pembatasan aktif</small></div>
-                  <button class="btn btn-primary btn-sm ripple" id="openNotifSetupBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Buka Setup</span></button>
+                  <div class="set-info"><strong>Permissions &amp; Floating Channel</strong><small id="setNotifSummary">Ensure floating pop-up alerts and unrestricted background delivery are active</small></div>
+                  <button class="btn btn-primary btn-sm ripple" id="openNotifSetupBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Notification Setup</span></button>
                 </div>
                 <div class="set-row">
-                  <div class="set-info"><strong>Verifikasi Pop-Up Melayang</strong><small>Jadwalkan tes 5 detik lalu minimize aplikasi untuk cek banner</small></div>
-                  <button class="btn btn-glass btn-sm ripple" id="setTestFloat5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Tes 5 Detik</span></button>
+                  <div class="set-info"><strong>Verify Floating Pop-up</strong><small>Schedule a 5-second alert, then minimize or lock your phone</small></div>
+                  <button class="btn btn-glass btn-sm ripple" id="setTestFloat5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Test Floating Alert (5s)</span></button>
                 </div>
               </div>
             </article>
 
-            <!-- Data, Backup & Aplikasi HP -->
+            <!-- Data, Backup & Mobile App -->
             <article class="card reveal">
               <header class="card-head">
-                <div><h3>Data, Backup &amp; Aplikasi</h3><p>Cadangkan data lokal atau pasang ZashFlow di HP</p></div>
+                <div><h3>Data, Backup &amp; Mobile App</h3><p>Back up local data or install ZashFlow on your phone</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-shield"/></svg></span>
               </header>
               <div class="set-actions">
-                <button class="btn btn-glass ripple" id="setExportBtn" type="button"><svg class="ico"><use href="#i-download"/></svg><span>Ekspor Backup JSON</span></button>
-                <button class="btn btn-glass ripple" id="setImportBtn" type="button"><svg class="ico"><use href="#i-upload"/></svg><span>Impor Backup JSON</span></button>
+                <button class="btn btn-glass ripple" id="setExportBtn" type="button"><svg class="ico"><use href="#i-download"/></svg><span>Export JSON Backup</span></button>
+                <button class="btn btn-glass ripple" id="setImportBtn" type="button"><svg class="ico"><use href="#i-upload"/></svg><span>Import JSON Backup</span></button>
                 <input id="setImportFile" type="file" accept="application/json,.json" hidden>
-                <button class="btn btn-blue-fixed ripple install-btn" type="button" data-install-for="zaki"><svg class="ico"><use href="#i-phone"/></svg><span>App Zaki (Biru)</span></button>
-                <button class="btn btn-pink ripple install-btn" type="button" data-install-for="niza"><svg class="ico"><use href="#i-phone"/></svg><span>App Niza (Pink)</span></button>
+                <button class="btn btn-blue-fixed ripple install-btn" type="button" data-install-for="zaki"><svg class="ico"><use href="#i-phone"/></svg><span>Zaki App (Blue)</span></button>
+                <button class="btn btn-pink ripple install-btn" type="button" data-install-for="niza"><svg class="ico"><use href="#i-phone"/></svg><span>Niza App (Pink)</span></button>
               </div>
               <div class="set-danger">
-                <button class="btn btn-ghost ripple" id="setResetFinance" type="button"><svg class="ico"><use href="#i-reset"/></svg><span>Reset Keuangan Awal</span></button>
-                <button class="btn btn-ghost ripple" id="setResetSchedule" type="button"><svg class="ico"><use href="#i-calendar"/></svg><span>Reset Jadwal Awal</span></button>
+                <button class="btn btn-ghost ripple" id="setResetFinance" type="button"><svg class="ico"><use href="#i-reset"/></svg><span>Reset Finance Data</span></button>
+                <button class="btn btn-ghost ripple" id="setResetSchedule" type="button"><svg class="ico"><use href="#i-calendar"/></svg><span>Reset Default Schedule</span></button>
               </div>
-              <p class="set-meta">ZashFlow v4.0 · Seluruh data pribadi tersimpan aman secara lokal di perangkat Anda.</p>
+              <p class="set-meta">ZashFlow v4.1 · All personal data is stored securely on your device.</p>
             </article>
           </div>
         </section>
@@ -949,289 +949,292 @@
 
       <footer class="app-foot">
         <img src="icon-pink-light.svg?v=1" data-brand-logo alt="" width="18" height="18">
-        <span>ZashFlow · Data pasar dari Gold-API, Binance, ER-API &amp; TradingView. Bukan saran investasi.</span>
+        <span>ZashFlow · Market data from Gold-API, Binance, ER-API &amp; TradingView. Not financial advice.</span>
       </footer>
     </div>
 
-    <!-- ===================== BOTTOM DOCK (HP) ===================== -->
-    <nav class="dock" id="dock" aria-label="Navigasi bawah">
+    <!-- ===================== BOTTOM DOCK (MOBILE) ===================== -->
+    <nav class="dock" id="dock" aria-label="Bottom navigation">
       <span class="dock-pill" aria-hidden="true"></span>
       <button class="dock-item" data-view="dashboard"><svg class="ico"><use href="#i-home"/></svg><span>Home</span></button>
-      <button class="dock-item" data-view="finance"><svg class="ico"><use href="#i-wallet"/></svg><span>Kas</span></button>
-      <button class="dock-item" data-view="schedule"><svg class="ico"><use href="#i-calendar"/></svg><span>Jadwal</span></button>
-      <button class="dock-item" data-view="market"><svg class="ico"><use href="#i-chart"/></svg><span>Market</span></button>
-      <button class="dock-item" data-view="news"><svg class="ico"><use href="#i-news"/></svg><span>Berita</span></button>
+      <button class="dock-item" data-view="finance"><svg class="ico"><use href="#i-wallet"/></svg><span>Finance</span></button>
+      <button class="dock-item" data-view="schedule"><svg class="ico"><use href="#i-calendar"/></svg><span>Schedule</span></button>
+      <button class="dock-item" data-view="market"><svg class="ico"><use href="#i-chart"/></svg><span>Markets</span></button>
+      <button class="dock-item" data-view="news"><svg class="ico"><use href="#i-news"/></svg><span>News</span></button>
     </nav>
   </div>
 
   <!-- ===================== MODALS ===================== -->
-  <div class="modal" id="newsModal" hidden role="dialog" aria-modal="true" aria-label="Berita">
+  <div class="modal" id="newsModal" hidden role="dialog" aria-modal="true" aria-label="News article">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel news-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <div id="newsModalBody"></div>
     </div>
   </div>
 
-  <div class="modal" id="allNewsModal" hidden role="dialog" aria-modal="true" aria-label="Semua berita pasar">
+  <div class="modal" id="allNewsModal" hidden role="dialog" aria-modal="true" aria-label="All market news">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel allnews-panel">
       <header class="allnews-head">
-        <div><span class="eyebrow">Edisi Lengkap</span><h3>Berita Pasar ZashFlow</h3><p data-bind="editionDate">—</p></div>
-        <button class="modal-x static" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+        <div><span class="eyebrow">Full Edition</span><h3>ZashFlow Market News</h3><p data-bind="editionDate">—</p></div>
+        <button class="modal-x static" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       </header>
       <div class="allnews-toc" id="allNewsToc"></div>
       <div class="allnews-body" id="allNewsBody"></div>
     </div>
   </div>
 
-  <div class="modal" id="installModal" hidden role="dialog" aria-modal="true" aria-label="Pasang aplikasi">
+  <div class="modal" id="installModal" hidden role="dialog" aria-modal="true" aria-label="Install app">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel install-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <div class="install-hero">
         <img src="icon-pink-light.svg?v=1" data-brand-logo alt="ZashFlow" width="76" height="76">
-        <h3>Pasang ZashFlow</h3>
-        <p>Buka seperti aplikasi asli: layar penuh, cepat, dan tetap bisa dibuka saat offline.</p>
+        <h3>Install ZashFlow</h3>
+        <p>Run like a native mobile app with floating alerts, fast launch, and offline access.</p>
       </div>
       <div id="installBody"></div>
     </div>
   </div>
 
-  <div class="modal" id="editSchedModal" hidden role="dialog" aria-modal="true" aria-label="Edit jadwal">
+  <div class="modal" id="editSchedModal" hidden role="dialog" aria-modal="true" aria-label="Edit schedule">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel edit-sched-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <header class="es-head">
         <span class="head-ico"><svg class="ico"><use href="#i-pen"/></svg></span>
-        <div><h3>Edit Jadwal</h3><p>Ubah nama, hari, jenis, atau jam tanpa menghapus</p></div>
+        <div><h3>Edit Schedule</h3><p>Update title, day, type, or time without deleting</p></div>
       </header>
       <form id="editSchedForm" class="form" autocomplete="off">
         <label class="field">
-          <span class="field-label">Hari</span>
+          <span class="field-label">Day</span>
           <span class="select-wrap"><select id="esDay" class="input"></select></span>
         </label>
         <label class="field">
-          <span class="field-label">Nama Kegiatan</span>
-          <input id="esTitle" class="input" maxlength="60" placeholder="Contoh: Les Ngaji" required>
+          <span class="field-label">Activity Name</span>
+          <input id="esTitle" class="input" maxlength="60" placeholder="Example: Quran Study" required>
         </label>
         <label class="field">
-          <span class="field-label">Jenis</span>
+          <span class="field-label">Type</span>
           <span class="select-wrap"><select id="esType" class="input">
-            <option value="subject">Pelajaran</option>
-            <option value="les">Les</option>
+            <option value="subject">Subject</option>
+            <option value="les">Tutoring</option>
             <option value="ppa">PPA</option>
-            <option value="vibe">Rutin Harian</option>
-            <option value="custom">Kegiatan Lain</option>
+            <option value="vibe">Daily Routine</option>
+            <option value="custom">Other Activity</option>
           </select></span>
         </label>
         <div class="field-row">
-          <label class="field"><span class="field-label">Mulai <i>(opsional)</i></span><input id="esStart" class="input" type="time"></label>
-          <label class="field"><span class="field-label">Selesai <i>(opsional)</i></span><input id="esEnd" class="input" type="time"></label>
+          <label class="field"><span class="field-label">Start <i>(optional)</i></span><input id="esStart" class="input" type="time"></label>
+          <label class="field"><span class="field-label">End <i>(optional)</i></span><input id="esEnd" class="input" type="time"></label>
         </div>
         <div class="es-clear-row" id="esClearWrap" hidden>
-          <button class="es-clear-btn" id="esClearTime" type="button"><svg class="ico"><use href="#i-x"/></svg><span>Hapus jam</span></button>
+          <button class="es-clear-btn" id="esClearTime" type="button"><svg class="ico"><use href="#i-x"/></svg><span>Clear time</span></button>
         </div>
         <div class="es-actions">
-          <button class="btn btn-ghost ripple" data-close type="button">Batal</button>
-          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Simpan Perubahan</span></button>
+          <button class="btn btn-ghost ripple" data-close type="button">Cancel</button>
+          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Save Changes</span></button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal" id="editTxModal" hidden role="dialog" aria-modal="true" aria-label="Edit catatan keuangan">
+  <div class="modal" id="editTxModal" hidden role="dialog" aria-modal="true" aria-label="Edit transaction">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel edit-sched-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <header class="es-head">
         <span class="head-ico"><svg class="ico"><use href="#i-wallet"/></svg></span>
-        <div><h3>Edit Catatan Keuangan</h3><p>Ubah jenis, nominal, keterangan, kategori, atau tanggal</p></div>
+        <div><h3>Edit Transaction</h3><p>Update type, amount, description, category, or date</p></div>
       </header>
       <form id="editTxForm" class="form" autocomplete="off" novalidate>
-        <div class="segmented" id="etType" data-value="in" role="radiogroup" aria-label="Jenis transaksi">
+        <div class="segmented" id="etType" data-value="in" role="radiogroup" aria-label="Transaction type">
           <span class="seg-pill" aria-hidden="true"></span>
-          <button type="button" role="radio" aria-checked="true" data-value="in"><svg class="ico"><use href="#i-in"/></svg>Pemasukan</button>
-          <button type="button" role="radio" aria-checked="false" data-value="out"><svg class="ico"><use href="#i-out"/></svg>Pengeluaran</button>
+          <button type="button" role="radio" aria-checked="true" data-value="in"><svg class="ico"><use href="#i-in"/></svg>Income</button>
+          <button type="button" role="radio" aria-checked="false" data-value="out"><svg class="ico"><use href="#i-out"/></svg>Expense</button>
         </div>
         <label class="field">
-          <span class="field-label">Nominal</span>
-          <span class="input-wrap has-prefix"><em>Rp</em><input id="etAmount" class="input" inputmode="numeric" placeholder="0" aria-label="Nominal transaksi"></span>
+          <span class="field-label">Amount</span>
+          <span class="input-wrap has-prefix"><em>Rp</em><input id="etAmount" class="input" inputmode="numeric" placeholder="0" aria-label="Transaction amount"></span>
         </label>
         <div class="chips" id="etChips">
-          <button type="button" class="chip ripple" data-et-amt="10000">+10rb</button>
-          <button type="button" class="chip ripple" data-et-amt="25000">+25rb</button>
-          <button type="button" class="chip ripple" data-et-amt="50000">+50rb</button>
-          <button type="button" class="chip ripple" data-et-amt="100000">+100rb</button>
-          <button type="button" class="chip ripple" data-et-amt="0">Hapus</button>
+          <button type="button" class="chip ripple" data-et-amt="10000">+10K</button>
+          <button type="button" class="chip ripple" data-et-amt="25000">+25K</button>
+          <button type="button" class="chip ripple" data-et-amt="50000">+50K</button>
+          <button type="button" class="chip ripple" data-et-amt="100000">+100K</button>
+          <button type="button" class="chip ripple" data-et-amt="0">Clear</button>
         </div>
         <label class="field">
-          <span class="field-label">Keterangan</span>
-          <input id="etDesc" class="input" maxlength="80" placeholder="Contoh: Uang saku mingguan">
+          <span class="field-label">Description</span>
+          <input id="etDesc" class="input" maxlength="80" placeholder="Example: Weekly allowance">
         </label>
         <div class="field-row">
           <label class="field">
-            <span class="field-label">Kategori</span>
+            <span class="field-label">Category</span>
             <span class="select-wrap"><select id="etCat" class="input"></select></span>
           </label>
           <label class="field">
-            <span class="field-label">Tanggal</span>
+            <span class="field-label">Date</span>
             <input id="etDate" class="input" type="date">
           </label>
         </div>
         <div class="es-actions">
-          <button class="btn btn-ghost ripple" data-close type="button">Batal</button>
-          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Simpan Perubahan</span></button>
+          <button class="btn btn-ghost ripple" data-close type="button">Cancel</button>
+          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Save Changes</span></button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal" id="editGoldModal" hidden role="dialog" aria-modal="true" aria-label="Edit tabungan emas">
+  <div class="modal" id="editGoldModal" hidden role="dialog" aria-modal="true" aria-label="Edit gold savings">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel edit-sched-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <header class="es-head">
         <span class="head-ico gold"><svg class="ico"><use href="#i-gold"/></svg></span>
-        <div><h3>Edit Tabungan Emas</h3><p data-bind="calcNote">Kurs Antam 24K</p></div>
+        <div><h3>Edit Gold Savings</h3><p data-bind="calcNote">Antam 24K Rate</p></div>
       </header>
       <form id="editGoldForm" class="form" autocomplete="off" novalidate>
         <label class="field">
-          <span class="field-label">Total Saldo Emas (Rupiah)</span>
-          <span class="input-wrap has-prefix"><em>Rp</em><input id="egIdr" class="input" inputmode="numeric" placeholder="0" aria-label="Saldo emas dalam rupiah"></span>
+          <span class="field-label">Total Gold Balance (Rupiah)</span>
+          <span class="input-wrap has-prefix"><em>Rp</em><input id="egIdr" class="input" inputmode="numeric" placeholder="0" aria-label="Gold balance in Rupiah"></span>
         </label>
         <label class="field">
-          <span class="field-label">Atau Ubah Langsung dalam Gram (24K)</span>
-          <span class="input-wrap has-suffix"><input id="egGram" class="input" inputmode="decimal" placeholder="0,0000" aria-label="Saldo emas dalam gram"><em>gr</em></span>
+          <span class="field-label">Or Set Directly in Grams (24K)</span>
+          <span class="input-wrap has-suffix"><input id="egGram" class="input" inputmode="decimal" placeholder="0.0000" aria-label="Gold balance in grams"><em>g</em></span>
         </label>
         <div class="chips" id="egChips">
           <button type="button" class="chip ripple" data-eg-gr="0">Rp 0</button>
-          <button type="button" class="chip ripple" data-eg-gr="0.5">0,5 gr</button>
-          <button type="button" class="chip ripple" data-eg-gr="1">1 gr</button>
-          <button type="button" class="chip ripple" data-eg-gr="2">2 gr</button>
-          <button type="button" class="chip ripple" data-eg-gr="5">5 gr</button>
+          <button type="button" class="chip ripple" data-eg-gr="0.5">0.5 g</button>
+          <button type="button" class="chip ripple" data-eg-gr="1">1 g</button>
+          <button type="button" class="chip ripple" data-eg-gr="2">2 g</button>
+          <button type="button" class="chip ripple" data-eg-gr="5">5 g</button>
         </div>
         <label class="field">
-          <span class="field-label">Harga Beli Rata-Rata / gr <i>(opsional, untuk P/L)</i></span>
-          <span class="input-wrap has-prefix"><em>Rp</em><input id="egAvg" class="input" inputmode="numeric" placeholder="0" aria-label="Harga beli rata-rata emas per gram"></span>
+          <span class="field-label">Average Buy Price / g <i>(optional, for P/L)</i></span>
+          <span class="input-wrap has-prefix"><em>Rp</em><input id="egAvg" class="input" inputmode="numeric" placeholder="0" aria-label="Average gold buy price per gram"></span>
         </label>
         <label class="field">
-          <span class="field-label">Target Tabungan Emas</span>
+          <span class="field-label">Gold Savings Target</span>
           <span class="select-wrap"><select id="egGoal" class="input">
-            <option value="0">Otomatis (bertahap per 1 gram)</option>
+            <option value="0">Automatic (1 gram steps)</option>
             <option value="1">1 gram</option>
-            <option value="2">2 gram</option>
-            <option value="5">5 gram</option>
-            <option value="10">10 gram</option>
+            <option value="2">2 grams</option>
+            <option value="5">5 grams</option>
+            <option value="10">10 grams</option>
           </select></span>
         </label>
         <div class="es-actions">
-          <button class="btn btn-ghost ripple" data-close type="button">Batal</button>
-          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Simpan Emas</span></button>
+          <button class="btn btn-ghost ripple" data-close type="button">Cancel</button>
+          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Save Gold</span></button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal" id="goalModal" hidden role="dialog" aria-modal="true" aria-label="Target tabungan">
+  <div class="modal" id="goalModal" hidden role="dialog" aria-modal="true" aria-label="Savings goal">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel edit-sched-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <header class="es-head">
         <span class="head-ico"><svg class="ico"><use href="#i-target"/></svg></span>
-        <div><h3 id="goalModalTitle">Tambah Target Tabungan</h3><p>Atur target finansial atau tabungan emas pribadi</p></div>
+        <div><h3 id="goalModalTitle">Add Savings Goal</h3><p>Set a financial or gold savings target</p></div>
       </header>
       <form id="goalForm" class="form" autocomplete="off" novalidate>
         <label class="field">
-          <span class="field-label">Nama Target</span>
-          <input id="goalTitle" class="input" maxlength="50" placeholder="Contoh: Target 1 gr Antam / Dana Darurat" required>
+          <span class="field-label">Goal Name</span>
+          <input id="goalTitle" class="input" maxlength="50" placeholder="Example: 1 g Antam Gold / Emergency Fund" required>
         </label>
         <label class="field">
-          <span class="field-label">Nominal Target</span>
-          <span class="input-wrap has-prefix"><em>Rp</em><input id="goalTarget" class="input" inputmode="numeric" placeholder="0" aria-label="Nominal target tabungan" required></span>
+          <span class="field-label">Target Amount</span>
+          <span class="input-wrap has-prefix"><em>Rp</em><input id="goalTarget" class="input" inputmode="numeric" placeholder="0" aria-label="Target savings amount" required></span>
         </label>
         <label class="field">
-          <span class="field-label">Terkumpul Saat Ini</span>
-          <span class="input-wrap has-prefix"><em>Rp</em><input id="goalAlloc" class="input" inputmode="numeric" placeholder="0" aria-label="Nominal terkumpul saat ini"></span>
+          <span class="field-label">Saved So Far</span>
+          <span class="input-wrap has-prefix"><em>Rp</em><input id="goalAlloc" class="input" inputmode="numeric" placeholder="0" aria-label="Amount saved so far"></span>
         </label>
         <div class="chips" id="goalChips">
-          <button type="button" class="chip ripple" data-goal-add="50000">+50rb</button>
-          <button type="button" class="chip ripple" data-goal-add="100000">+100rb</button>
-          <button type="button" class="chip ripple" data-goal-add="250000">+250rb</button>
-          <button type="button" class="chip ripple" data-goal-add="500000">+500rb</button>
+          <button type="button" class="chip ripple" data-goal-add="50000">+50K</button>
+          <button type="button" class="chip ripple" data-goal-add="100000">+100K</button>
+          <button type="button" class="chip ripple" data-goal-add="250000">+250K</button>
+          <button type="button" class="chip ripple" data-goal-add="500000">+500K</button>
           <button type="button" class="chip ripple" data-goal-add="0">Rp 0</button>
         </div>
         <div class="es-actions">
-          <button class="btn btn-ghost ripple" data-close type="button">Batal</button>
-          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Simpan Target</span></button>
+          <button class="btn btn-ghost ripple" data-close type="button">Cancel</button>
+          <button class="btn btn-primary ripple" type="submit"><svg class="ico"><use href="#i-check"/></svg><span>Save Goal</span></button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal" id="notifSetupModal" hidden role="dialog" aria-modal="true" aria-label="Aktifkan Notif Melayang">
+  <div class="modal" id="notifSetupModal" hidden role="dialog" aria-modal="true" aria-label="Notification Setup">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-panel notif-setup-panel">
-      <button class="modal-x" data-close type="button" aria-label="Tutup"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button class="modal-x" data-close type="button" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
       <header class="es-head">
         <span class="head-ico"><svg class="ico"><use href="#i-bell"/></svg></span>
         <div>
-          <h3>Aktifkan Notif Melayang (Floating)</h3>
-          <p id="nsSubtitle">Diagnostik izin, channel prioritas tinggi &amp; baterai perangkat</p>
+          <h3>Notification Setup</h3>
+          <p id="nsSubtitle">Live permission, floating channel &amp; background delivery diagnostics</p>
         </div>
       </header>
 
       <div class="ns-status-grid" id="nsStatusGrid">
         <div class="ns-stat-row">
-          <span>Izin Notifikasi</span>
-          <strong class="ns-pill warn" id="nsPermBadge">Memeriksa…</strong>
+          <span>Notifications Allowed</span>
+          <strong class="ns-pill warn" id="nsPermBadge">Checking…</strong>
         </div>
         <div class="ns-stat-row">
-          <span>Channel Prioritas Tinggi</span>
-          <strong class="ns-pill warn" id="nsChanBadge">Memeriksa…</strong>
+          <span>Floating Pop-up Channel</span>
+          <strong class="ns-pill warn" id="nsChanBadge">Checking…</strong>
         </div>
         <div class="ns-stat-row" id="nsBatteryRow">
-          <span>Pembatasan Baterai</span>
-          <strong class="ns-pill warn" id="nsBattBadge">Memeriksa…</strong>
+          <span>Background Delivery</span>
+          <strong class="ns-pill warn" id="nsBattBadge">Checking…</strong>
         </div>
       </div>
 
       <div class="ns-perm-cta" id="nsPermCtaWrap" hidden>
-        <button class="btn btn-primary btn-block ripple" id="nsReqPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Izinkan Notifikasi Sekarang</span></button>
+        <button class="btn btn-primary btn-block ripple" id="nsReqPermBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span>Allow Notifications</span></button>
       </div>
 
       <!-- Android Section -->
       <div class="ns-os-box" id="nsAndroidBox" hidden>
         <div class="ns-action-item">
-          <button class="btn btn-primary btn-block ripple" id="nsOpenFloatBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Buka Setting Notifikasi Melayang</span></button>
-          <p class="ns-helper">Aktifkan 'Notifikasi Mengambang / Floating Notifications' &amp; 'Izinkan Suara'.</p>
+          <button class="btn btn-primary btn-block ripple" id="nsOpenFloatBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Enable Floating Notifications</span></button>
+          <p class="ns-helper">Enable Floating notifications (or Pop on screen) and sound.</p>
         </div>
         <div class="ns-action-item">
-          <button class="btn btn-glass btn-block ripple" id="nsOpenBatteryBtn" type="button"><svg class="ico"><use href="#i-shield"/></svg><span>Matikan Pembatasan Baterai</span></button>
-          <p class="ns-helper">Pilih 'Tanpa Pembatasan / Unrestricted' agar pengingat tidak telat saat HP terkunci.</p>
+          <button class="btn btn-glass btn-block ripple" id="nsOpenBatteryBtn" type="button"><svg class="ico"><use href="#i-shield"/></svg><span>Disable Battery Restrictions</span></button>
+          <p class="ns-helper">Select Unrestricted for on-time delivery while locked.</p>
         </div>
       </div>
 
       <!-- iOS Section -->
       <div class="ns-os-box" id="nsIosBox" hidden>
         <div class="ns-action-item">
-          <button class="btn btn-primary btn-block ripple" id="nsOpenIosSettingsBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Buka Pengaturan iOS ZashFlow</span></button>
+          <button class="btn btn-primary btn-block ripple" id="nsOpenIosSettingsBtn" type="button"><svg class="ico"><use href="#i-sliders"/></svg><span>Open ZashFlow iOS Settings</span></button>
         </div>
         <ol class="ns-ios-steps">
-          <li><span>1</span><p>Pilih <b>Notifications</b> di halaman pengaturan ZashFlow.</p></li>
-          <li><span>2</span><p>Aktifkan <b>Allow Notifications</b> &amp; <b>Banners</b>.</p></li>
-          <li><span>3</span><p>Ubah <b>Banner Style</b> ke <b>Persistent</b> agar notif tetap melayang.</p></li>
+          <li><span>1</span><p><b>Notifications</b></p></li>
+          <li><span>2</span><p><b>Allow Notifications &amp; Banners</b></p></li>
+          <li><span>3</span><p><b>Banner Style: Persistent</b></p></li>
         </ol>
       </div>
 
       <!-- Desktop/Web Fallback Section -->
       <div class="ns-os-box" id="nsWebBox" hidden>
-        <p class="ns-helper">Di browser desktop, notifikasi berjalan melalui Web Push &amp; Service Worker. Untuk pop-up melayang native 100% offline, gunakan aplikasi ZashFlow Android/iOS.</p>
+        <p class="ns-helper">Install the native ZashFlow app for floating alerts.</p>
+        <div class="ns-action-item">
+          <button class="btn btn-primary btn-block ripple" id="nsWebToggleBtn" type="button"><svg class="ico"><use href="#i-bell"/></svg><span id="nsWebToggleLabel">Enable Browser Notifications</span></button>
+        </div>
       </div>
 
       <div class="ns-verify-box">
-        <button class="btn btn-glass btn-block ripple" id="nsTest5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Tes Notif Melayang (5 Detik)</span></button>
-        <p class="ns-helper" id="nsTestHint">Jadwalkan notifikasi prioritas tinggi 5 detik ke depan untuk menguji pop-up melayang.</p>
+        <button class="btn btn-glass btn-block ripple" id="nsTest5sBtn" type="button"><svg class="ico"><use href="#i-sparkle"/></svg><span>Test Floating Alert (5s)</span></button>
+        <p class="ns-helper" id="nsTestHint">Sends a high-priority test alert in 5 seconds.</p>
       </div>
     </div>
   </div>

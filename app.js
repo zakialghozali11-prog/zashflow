@@ -1,7 +1,7 @@
 /* =========================================================
    ZashFlow — app.js
-   Profil Zaki • Arus Kas • Emas 24K • Jadwal Harian •
-   Market Watch Live 12 Aset • Berita • PWA
+   Multi-User Profiles • Cashflow • 24K Gold • Daily Schedule •
+   Live 12-Asset Market Watch • Market News • Native & Web
    ========================================================= */
 (() => {
   'use strict';
@@ -11,7 +11,7 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const TZ = 'Asia/Jakarta';
   const PREFIX = 'zashflow:';
-  const OZ = 31.1034768; // gram per troy ounce
+  const OZ = 31.1034768; // grams per troy ounce
 
   const store = {
     get(k, d) {
@@ -24,19 +24,19 @@
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
   const nfCache = {};
-  const nf = (d = 0, loc = 'id-ID') => (nfCache[loc + d] ||= new Intl.NumberFormat(loc, { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const nf = (d = 0, loc = 'en-US') => (nfCache[loc + d] ||= new Intl.NumberFormat(loc, { minimumFractionDigits: d, maximumFractionDigits: d }));
   const fmtRp = (n) => (n < 0 ? '-Rp ' : 'Rp ') + nf(0).format(Math.round(Math.abs(n || 0)));
   const fmtRpShort = (n) => {
     const a = Math.abs(n), s = n < 0 ? '-' : '';
-    if (a >= 1e9) return `${s}Rp ${nf(2).format(a / 1e9)} M`;
-    if (a >= 1e6) return `${s}Rp ${nf(2).format(a / 1e6)} jt`;
-    if (a >= 1e3) return `${s}Rp ${nf(0).format(a / 1e3)} rb`;
+    if (a >= 1e9) return `${s}Rp ${nf(2).format(a / 1e9)}B`;
+    if (a >= 1e6) return `${s}Rp ${nf(2).format(a / 1e6)}M`;
+    if (a >= 1e3) return `${s}Rp ${nf(0).format(a / 1e3)}K`;
     return `${s}Rp ${nf(0).format(a)}`;
   };
   const fmtGram = (g) => nf(4).format(g || 0);
   const fmtPct = (p, d = 2) => `${p > 0 ? '+' : ''}${nf(d).format(p || 0)}%`;
   const parseDigits = (s) => { const n = parseInt(String(s).replace(/[^\d]/g, ''), 10); return Number.isFinite(n) ? n : 0; };
-  const parseDecimal = (s) => { const n = parseFloat(String(s).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+  const parseDecimal = (s) => { const n = parseFloat(String(s).replace(/\s/g, '').replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
   const parseGram = (s) => { const t = String(s).trim().replace(',', '.'); const n = parseFloat(t); return Number.isFinite(n) ? n : 0; };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const icon = (name, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -73,7 +73,7 @@
       const srvMs = Date.parse(hdr);
       if (!Number.isFinite(srvMs) || srvMs < 1700000000000) return;
       if (applyClockOffset(srvMs - Date.now())) renderLiveClock();
-    } catch { /* Header Date lintas domain opsional */ }
+    } catch { /* Cross-origin Date header is optional */ }
   }
 
   function jkt(d = nowDate()) {
@@ -86,7 +86,7 @@
     return o;
   }
   const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
-  const WIB_DAY_NAMES = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  const WIB_DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   function getWIBFromDate(d = nowDate()) {
     const now = d instanceof Date ? d : nowDate();
     const p = jkt(now);
@@ -97,7 +97,7 @@
     return {
       now,
       dayIdx,
-      dayName: WIB_DAY_NAMES[dayIdx] || 'Senin',
+      dayName: WIB_DAY_NAMES[dayIdx] || 'Monday',
       dateISO: `${p.year}-${p.month}-${p.day}`,
       hour,
       minute,
@@ -114,9 +114,9 @@
   const todayISO = (d = nowDate()) => { const p = jkt(d); return `${p.year}-${p.month}-${p.day}`; };
   const timeWIB = (d = nowDate()) => { const p = jkt(d); return `${p.hour}:${p.minute}:${p.second}`; };
   const hmWIB = (d = nowDate()) => { const p = jkt(d); return `${p.hour}:${p.minute}`; };
-  const dateLong = (d = nowDate()) => new Intl.DateTimeFormat('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-  const dateShort = (d = nowDate()) => new Intl.DateTimeFormat('id-ID', { timeZone: TZ, day: 'numeric', month: 'short' }).format(d);
-  const dayShort = (d = nowDate()) => new Intl.DateTimeFormat('id-ID', { timeZone: TZ, weekday: 'short' }).format(d);
+  const dateLong = (d = nowDate()) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  const dateShort = (d = nowDate()) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, day: 'numeric', month: 'short' }).format(d);
+  const dayShort = (d = nowDate()) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(d);
   const dateForWeekDayIdx = (dayIdx, now = nowDate()) => {
     const p = jkt(now);
     const ti = WD[p.weekday] ?? 0;
@@ -126,73 +126,73 @@
   const fmtISODate = (iso) => {
     const [y, m, dd] = String(iso).split('-').map(Number);
     if (!y) return iso;
-    return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, dd)));
+    return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, dd)));
   };
 
   /* ===================== CONSTANTS ===================== */
-  const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-  const DAYS_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const DEFAULT_GOLD_IDR = 0;
   const ANTAM_BASELINE = 2505000;
   const TYPE_META = {
-    subject: { label: 'Pelajaran', icon: 'book' },
+    subject: { label: 'Subject', icon: 'book' },
     ppa: { label: 'PPA', icon: 'users' },
-    les: { label: 'Les', icon: 'pen' },
-    vibe: { label: 'Rutin Harian', icon: 'code' },
-    custom: { label: 'Kegiatan', icon: 'sparkle' }
+    les: { label: 'Tutoring', icon: 'pen' },
+    vibe: { label: 'Daily Routine', icon: 'code' },
+    custom: { label: 'Activity', icon: 'sparkle' }
   };
   const CATS = {
-    in: ['Uang Saku', 'Tabungan', 'Hadiah', 'Bonus', 'Penjualan', 'Saldo Awal', 'Lainnya'],
-    out: ['Makan & Minum', 'Transportasi', 'Pendidikan', 'Belanja', 'Hiburan', 'Pulsa & Internet', 'Lainnya']
+    in: ['Allowance', 'Savings', 'Gift', 'Bonus', 'Sales', 'Opening Balance', 'Other'],
+    out: ['Food & Drinks', 'Transport', 'Education', 'Shopping', 'Entertainment', 'Data & Mobile', 'Other']
   };
   const VIEWS = {
-    dashboard: { title: 'Dashboard', sub: 'Ringkasan kekayaan, jadwal & pasar hari ini' },
-    finance: { title: 'Keuangan & Tabungan Emas', sub: 'Arus kas pribadi & tabungan emas 24K Zaki' },
-    schedule: { title: 'Jadwal Harian Zaki', sub: 'Pelajaran, PPA, les & rutinitas vibe coding' },
-    market: { title: 'Market Watch', sub: 'Harga pasar real-time 12 aset' },
-    news: { title: 'Berita Pasar', sub: 'Sentimen emas, saham, kripto & makro' },
-    settings: { title: 'Pengaturan', sub: 'Tampilan Liquid Glass, profil, pasar & cadangan data' }
+    dashboard: { title: 'Dashboard', sub: 'Wealth summary, daily schedule & live markets' },
+    finance: { title: 'Finance & Gold Savings', sub: 'Personal cashflow & 24K gold savings' },
+    schedule: { title: 'Daily Schedule', sub: 'Subjects, PPA, tutoring & daily routine' },
+    market: { title: 'Market Watch', sub: 'Live real-time prices for 12 assets' },
+    news: { title: 'Market News', sub: 'Gold, stocks, crypto & macro insights' },
+    settings: { title: 'Settings', sub: 'Liquid Glass appearance, profiles, markets & data backup' }
   };
   const DOCK_ORDER = ['dashboard', 'finance', 'schedule', 'market', 'news'];
   const VIEW_ORDER = ['dashboard', 'finance', 'schedule', 'market', 'news', 'settings'];
 
   /* ===================== MARKET ASSETS ===================== */
-  // Baseline terverifikasi pasar global & Indonesia (26 Nov 2026) + vol per jam untuk grafik fallback
+  // Verified global & Indonesian market baselines (Nov 26, 2026) + hourly volatility for fallback charts
   const MARKET_CACHE_VER = 5;
   const ASSETS = [
-    { id: 'ANTAM', sym: 'ANTAM 1g', name: 'Emas Antam 24K', group: 'gold', tag: 'Emas', fmt: 'idr', base: ANTAM_BASELINE, prevBase: 2507000, vol: 0.0016 },
-    { id: 'XAUUSD', sym: 'XAU/USD', name: 'Emas Spot Dunia', group: 'gold', tag: 'Emas', fmt: 'usd', base: 3588, prevBase: 3560, vol: 0.0018 },
-    { id: 'BTCUSD', sym: 'BTC/USD', name: 'Bitcoin', group: 'trade', tag: 'Kripto', fmt: 'usd', base: 60180, prevBase: 59800, vol: 0.006, binance: 'BTCUSDT' },
-    { id: 'ETHUSD', sym: 'ETH/USD', name: 'Ethereum', group: 'trade', tag: 'Kripto', fmt: 'usd', base: 1685, prevBase: 1680, vol: 0.008, binance: 'ETHUSDT' },
-    { id: 'USDIDR', sym: 'USD/IDR', name: 'Dolar AS / Rupiah', group: 'trade', tag: 'Forex', fmt: 'idr', base: 18227, prevBase: 18231, vol: 0.0006 },
-    { id: 'EURUSD', sym: 'EUR/USD', name: 'Euro / Dolar AS', group: 'trade', tag: 'Forex', fmt: 'fx', base: 1.0985, prevBase: 1.0975, vol: 0.0007, binance: 'EURUSDT' },
+    { id: 'ANTAM', sym: 'ANTAM 1g', name: 'Antam 24K Gold', group: 'gold', tag: 'Gold', fmt: 'idr', base: ANTAM_BASELINE, prevBase: 2507000, vol: 0.0016 },
+    { id: 'XAUUSD', sym: 'XAU/USD', name: 'Global Spot Gold', group: 'gold', tag: 'Gold', fmt: 'usd', base: 3588, prevBase: 3560, vol: 0.0018 },
+    { id: 'BTCUSD', sym: 'BTC/USD', name: 'Bitcoin', group: 'trade', tag: 'Crypto', fmt: 'usd', base: 60180, prevBase: 59800, vol: 0.006, binance: 'BTCUSDT' },
+    { id: 'ETHUSD', sym: 'ETH/USD', name: 'Ethereum', group: 'trade', tag: 'Crypto', fmt: 'usd', base: 1685, prevBase: 1680, vol: 0.008, binance: 'ETHUSDT' },
+    { id: 'USDIDR', sym: 'USD/IDR', name: 'US Dollar / Rupiah', group: 'trade', tag: 'Forex', fmt: 'idr', base: 18227, prevBase: 18231, vol: 0.0006 },
+    { id: 'EURUSD', sym: 'EUR/USD', name: 'Euro / US Dollar', group: 'trade', tag: 'Forex', fmt: 'fx', base: 1.0985, prevBase: 1.0975, vol: 0.0007, binance: 'EURUSDT' },
     {
-      id: 'IHSG', sym: 'IHSG', name: 'Indeks Harga Saham Gabungan', group: 'stock', tag: 'Indeks', fmt: 'pts',
+      id: 'IHSG', sym: 'IHSG', name: 'Jakarta Composite Index', group: 'stock', tag: 'Index', fmt: 'pts',
       base: 5231.82, prevBase: 5197.61, openBase: 5214.62, highBase: 5297.46, lowBase: 5214.57, vol: 0.0022, tv: 'IDX:COMPOSITE', yahoo: '^JKSE'
     },
     {
-      id: 'BBCA', sym: 'BBCA', name: 'Bank Central Asia', group: 'stock', tag: 'Saham', fmt: 'idr',
+      id: 'BBCA', sym: 'BBCA', name: 'Bank Central Asia', group: 'stock', tag: 'Stock', fmt: 'idr',
       base: 5925, prevBase: 5825, openBase: 5825, highBase: 6025, lowBase: 5800, vol: 0.004, tv: 'IDX:BBCA', yahoo: 'BBCA.JK'
     },
     {
-      id: 'BBRI', sym: 'BBRI', name: 'Bank Rakyat Indonesia', group: 'stock', tag: 'Saham', fmt: 'idr',
+      id: 'BBRI', sym: 'BBRI', name: 'Bank Rakyat Indonesia', group: 'stock', tag: 'Stock', fmt: 'idr',
       base: 3060, prevBase: 3070, openBase: 3060, highBase: 3100, lowBase: 3050, vol: 0.005, tv: 'IDX:BBRI', yahoo: 'BBRI.JK'
     },
     {
-      id: 'BMRI', sym: 'BMRI', name: 'Bank Mandiri', group: 'stock', tag: 'Saham', fmt: 'idr',
+      id: 'BMRI', sym: 'BMRI', name: 'Bank Mandiri', group: 'stock', tag: 'Stock', fmt: 'idr',
       base: 6450, prevBase: 6400, openBase: 6400, highBase: 6500, lowBase: 6375, vol: 0.0045, tv: 'IDX:BMRI', yahoo: 'BMRI.JK'
     },
     {
-      id: 'TLKM', sym: 'TLKM', name: 'Telkom Indonesia', group: 'stock', tag: 'Saham', fmt: 'idr',
+      id: 'TLKM', sym: 'TLKM', name: 'Telkom Indonesia', group: 'stock', tag: 'Stock', fmt: 'idr',
       base: 2000, prevBase: 2010, openBase: 2010, highBase: 2030, lowBase: 1995, vol: 0.005, tv: 'IDX:TLKM', yahoo: 'TLKM.JK'
     },
     {
-      id: 'NVDA', sym: 'NVDA', name: 'NVIDIA Corp.', group: 'stock', tag: 'Saham AS', fmt: 'usd',
+      id: 'NVDA', sym: 'NVDA', name: 'NVIDIA Corp.', group: 'stock', tag: 'US Stock', fmt: 'usd',
       base: 149.30, prevBase: 155.38, openBase: 144.06, highBase: 150.37, lowBase: 141.17, vol: 0.007, tv: 'NASDAQ:NVDA', yahoo: 'NVDA'
     }
   ];
   const A = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
-  const GROUPS = { gold: 'Emas Global & Antam', trade: 'Trading & Forex', stock: 'Saham' };
+  const GROUPS = { gold: 'Global Gold & Antam', trade: 'Trading & Forex', stock: 'Stocks' };
   const STOCKS = ASSETS.filter((a) => a.tv || a.yahoo).map((a) => a.id);
   const DASH_ASSETS = ['ANTAM', 'XAUUSD', 'BTCUSD', 'BBCA'];
 
@@ -215,8 +215,8 @@
 
   /* ===================== USERS ===================== */
   const USERS = {
-    zaki: { id: 'zaki', name: 'Zaki', initial: 'ZK', badge: 'Biru · Putih', themeDesc: 'Putih Biru Muda (Terang) atau Deep Ocean Blue (Gelap)' },
-    niza: { id: 'niza', name: 'Niza', initial: 'NZ', badge: 'Pink Terang · Putih', themeDesc: 'Putih Pink Terang (Terang) atau Deep Rose Pink (Gelap)' }
+    zaki: { id: 'zaki', name: 'Zaki', initial: 'ZK', badge: 'Blue · White', themeDesc: 'Light Blue & White (Light) or Deep Ocean Blue (Dark)' },
+    niza: { id: 'niza', name: 'Niza', initial: 'NZ', badge: 'Light Pink · White', themeDesc: 'Light Pink & White (Light) or Deep Rose Pink (Dark)' }
   };
   const isNizaPage = () => /niza\.html$/i.test(location.pathname);
   const installParam = () => {
@@ -241,24 +241,24 @@
     const S = (t) => ({ id: uid(), title: t, type: 'subject' });
     const V = () => ({ id: uid(), title: 'Vibe Coding', type: 'vibe' });
     const P = (time) => ({ id: uid(), title: 'PPA', type: 'ppa', time });
-    const L = (time, title = 'Les') => ({ id: uid(), title, type: 'les', time });
+    const L = (time, title = 'Tutoring') => ({ id: uid(), title, type: 'les', time });
     if (u === 'niza') {
       return [
-        [S('English'), S('Agama'), S('B. Indonesia'), L('18:00 – 19:30 WIB')],
-        [S('Olahraga'), S('B. Jawa'), S('Pendidikan Pancasila'), L('18:00 – 19:30 WIB')],
-        [S('IPA'), S('Matematika'), S('Seni Budaya'), P('15:00 – 17:00 WIB'), L('18:00 – 19:30 WIB')],
-        [S('Matematika'), S('Informatika'), S('BK'), S('IPA')],
-        [S('B. Indonesia'), S('IPS'), P('13:00 – 15:00 WIB')],
-        [L('13:00 – 14:30 WIB', 'Les Ngaji')],
+        [S('English'), S('Religion'), S('Indonesian'), L('18:00 – 19:30 WIB')],
+        [S('PE / Sports'), S('Javanese'), S('Civics'), L('18:00 – 19:30 WIB')],
+        [S('Science'), S('Mathematics'), S('Art & Culture'), P('15:00 – 17:00 WIB'), L('18:00 – 19:30 WIB')],
+        [S('Mathematics'), S('Computer Science'), S('Guidance'), S('Science')],
+        [S('Indonesian'), S('Social Studies'), P('13:00 – 15:00 WIB')],
+        [L('13:00 – 14:30 WIB', 'Quran Study')],
         []
       ];
     }
     return [
-      [S('English'), S('Agama'), S('B. Indonesia'), V()],
-      [S('Olahraga'), S('B. Jawa'), S('Pendidikan Pancasila'), V()],
-      [S('IPA'), S('Matematika'), S('Seni Budaya'), P('15:00 – 17:00 WIB'), V()],
-      [S('Matematika'), S('Informatika'), S('BK'), S('IPA'), L('16:30 – 19:30 WIB'), V()],
-      [S('B. Indonesia'), S('IPS'), P('13:00 – 15:00 WIB'), V()],
+      [S('English'), S('Religion'), S('Indonesian'), V()],
+      [S('PE / Sports'), S('Javanese'), S('Civics'), V()],
+      [S('Science'), S('Mathematics'), S('Art & Culture'), P('15:00 – 17:00 WIB'), V()],
+      [S('Mathematics'), S('Computer Science'), S('Guidance'), S('Science'), L('16:30 – 19:30 WIB'), V()],
+      [S('Indonesian'), S('Social Studies'), P('13:00 – 15:00 WIB'), V()],
       [L('14:00 – 15:30 WIB'), V()],
       [V()]
     ];
@@ -277,8 +277,8 @@
     const amount = Math.round(Number(x.amount));
     if (!type || !Number.isFinite(amount) || amount <= 0 || amount > MAX_MONEY) return null;
     const id = typeof x.id === 'string' && SAFE_ID_RE.test(x.id) ? x.id : uid();
-    const desc = String(x.desc ?? '').trim().slice(0, 80) || (type === 'in' ? 'Pemasukan' : 'Pengeluaran');
-    const cat = String(x.cat ?? '').trim().slice(0, 40) || (type === 'in' ? 'Pemasukan' : 'Pengeluaran');
+    const desc = String(x.desc ?? '').trim().slice(0, 80) || (type === 'in' ? 'Income' : 'Expense');
+    const cat = String(x.cat ?? '').trim().slice(0, 40) || (type === 'in' ? 'Income' : 'Expense');
     const date = typeof x.date === 'string' && ISO_DATE_RE.test(x.date) ? x.date : todayISO();
     const created = Number.isFinite(Number(x.created)) && Number(x.created) > 0 ? Math.floor(Number(x.created)) : Date.now();
     return { id, type, amount, desc, cat, date, created };
@@ -339,8 +339,8 @@
     }
     if (s) {
       if (u === 'niza' && !store.get('u:niza:lesNgajiV1', 0)) {
-        if (!s[5].some((x) => /ngaji/i.test(x.title))) {
-          s[5].push({ id: uid(), title: 'Les Ngaji', type: 'les', time: '13:00 – 14:30 WIB' });
+        if (!s[5].some((x) => /quran|ngaji/i.test(x.title))) {
+          s[5].push({ id: uid(), title: 'Quran Study', type: 'les', time: '13:00 – 14:30 WIB' });
           store.set(k, s);
         }
         store.set('u:niza:lesNgajiV1', 1);
@@ -442,7 +442,7 @@
   }
 
   /* =========================================================
-     MARKET ENGINE — 12 aset real-time
+     MARKET ENGINE — 12 live assets
      ========================================================= */
   const RANGE_CFG = {
     '1D': { n: 48, step: 30 * 60e3, binance: ['1h', 24], yahoo: ['1d', '5m'] },
@@ -470,7 +470,7 @@
   }
   function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
-  /** Seri baseline/estimasi deterministik (stabil per hari) yang berakhir tepat di harga terakhir */
+  /** Deterministic baseline/estimated series (stable per day) ending at the latest price */
   function synth(asset, range, end, startRef = null) {
     const cfg = RANGE_CFG[range];
     const p = jkt();
@@ -555,7 +555,7 @@
   function fmtAxis(id, v, span = 0) {
     const f = A[id].fmt;
     if (f === 'idr') {
-      if (v >= 1e6) return nf(span > 0 && span < 60000 ? 3 : 2).format(v / 1e6) + ' jt';
+      if (v >= 1e6) return nf(span > 0 && span < 60000 ? 3 : 2).format(v / 1e6) + 'M';
       return nf(0).format(Math.round(v));
     }
     if (f === 'usd') {
@@ -595,7 +595,7 @@
     if (!(idr > 1000)) throw new Error('fx');
     market.usdidr = idr;
     market.eurusdFx = eur > 0 ? 1 / eur : null;
-    // Referensi harian untuk perubahan % USD/IDR
+    // Daily reference for USD/IDR % change
     const today = todayISO();
     const h = store.get('fxHist', null) || {};
     if (h.date !== today) { h.prev = h.last || null; h.date = today; }
@@ -767,9 +767,9 @@
     return { pts, price: p, prev: Number(meta.chartPreviousClose || meta.previousClose) || null };
   }
 
-  /* ---------- Emas Antam 24K dinamis ---------- */
-  // Baseline terverifikasi Rp 2.505.000/gr dikunci (anchor) pada spot live pertama,
-  // lalu bergerak proporsional mengikuti XAU/USD × USD/IDR.
+  /* ---------- Dynamic Antam 24K Gold ---------- */
+  // Verified baseline Rp 2,505,000/g anchored to first live spot price,
+  // then moves proportionally with XAU/USD * USD/IDR.
   function computeAntam(xau, usdidr, canAnchor) {
     const spotGr = (xau * usdidr) / OZ;
     let anchor = store.get('antamAnchor', null);
@@ -801,7 +801,7 @@
     if (market.loading) return;
     if (!navigator.onLine) {
       market.online = false; renderLiveLabels();
-      if (manual) toast('Perangkat sedang offline — menampilkan harga terakhir.', { type: 'warn' });
+      if (manual) toast('Device is offline — showing last saved prices.', { type: 'warn' });
       state.countdown = state.interval;
       return;
     }
@@ -821,7 +821,7 @@
     ];
     await Promise.allSettled(jobs);
 
-    // Fallback CoinGecko jika Binance tidak terjangkau
+    // CoinGecko fallback if Binance is unreachable
     if (!live.has('BTCUSD') || !live.has('ETHUSD')) {
       try {
         const cg = await loadCoinGeckoCrypto();
@@ -877,9 +877,9 @@
 
     if (manual) {
       const total = ASSETS.length;
-      if (market.liveCount >= total) toast(`Harga pasar diperbarui • ${market.liveCount}/${total} aset live`, { type: 'success' });
-      else if (market.liveCount > 0) toast(`Diperbarui • ${market.liveCount}/${total} aset live, sisanya baseline terverifikasi`, { type: 'success' });
-      else toast('API pasar tidak dapat dijangkau — menampilkan harga terakhir.', { type: 'warn' });
+      if (market.liveCount >= total) toast(`Market prices updated · ${market.liveCount}/${total} live assets`, { type: 'success' });
+      else if (market.liveCount > 0) toast(`Updated · ${market.liveCount}/${total} live assets, rest on verified baseline`, { type: 'success' });
+      else toast('Market API unreachable — showing last saved prices.', { type: 'warn' });
     }
   }
 
@@ -1026,10 +1026,10 @@
     const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
     const f = calc();
     const data = [
-      { l: 'Pemasukan', v: f.income, g: 'g-green' },
-      { l: 'Pengeluaran', v: f.expense, g: 'g-red' },
-      { l: 'Kas Bersih', v: f.kas, g: f.kas < 0 ? 'g-red' : 'g-blue' },
-      { l: 'Emas 24K', v: f.gold, g: 'g-gold' }
+      { l: 'Income', v: f.income, g: 'g-green' },
+      { l: 'Expenses', v: f.expense, g: 'g-red' },
+      { l: 'Net Cash', v: f.kas, g: f.kas < 0 ? 'g-red' : 'g-blue' },
+      { l: 'Gold 24K', v: f.gold, g: 'g-gold' }
     ];
     const rawMax = Math.max(0, ...data.map((d) => Math.abs(d.v)));
     const nice = rawMax > 0 ? niceMax(rawMax) : 1000000;
@@ -1118,7 +1118,7 @@
     const diff = d.price - ref;
     $('#stDiff').textContent = `${diff >= 0 ? '+' : '−'}${fmtPrice(id, Math.abs(diff))}`;
     const src = d.meta[state.range]?.src || d.source;
-    const map = { live: ['Live API', ''], est: ['Live • grafik estimasi', 'est'], cache: ['Cache terakhir', 'base'], baseline: ['Baseline terverifikasi', 'base'] };
+    const map = { live: ['Live API', ''], est: ['Live · estimated chart', 'est'], cache: ['Last cache', 'base'], baseline: ['Verified baseline', 'base'] };
     const [t, c] = map[src] || map.baseline;
     const chip = $('#chSource'); chip.textContent = t; chip.className = `src-chip ${c}`;
   }
@@ -1144,17 +1144,17 @@
 
   function renderLiveLabels() {
     let txt;
-    if (!market.online) txt = `Offline • harga terakhir${market.lastUpdate ? ' ' + timeWIB(market.lastUpdate) + ' WIB' : ''}`;
-    else if (market.loading && !market.liveCount) txt = 'Menghubungkan Live API…';
-    else if (market.lastUpdate && market.liveCount) txt = `Live API • ${timeWIB(market.lastUpdate)} WIB`;
-    else if (market.lastUpdate) txt = `Cache • ${timeWIB(market.lastUpdate)} WIB`;
-    else txt = 'Baseline terverifikasi';
+    if (!market.online) txt = `Offline · last prices${market.lastUpdate ? ' ' + timeWIB(market.lastUpdate) + ' WIB' : ''}`;
+    else if (market.loading && !market.liveCount) txt = 'Connecting to Live API…';
+    else if (market.lastUpdate && market.liveCount) txt = `Live API · ${timeWIB(market.lastUpdate)} WIB`;
+    else if (market.lastUpdate) txt = `Cache · ${timeWIB(market.lastUpdate)} WIB`;
+    else txt = 'Verified baseline';
     bind('lastUpdate', txt);
     const status = !market.online ? 'offline' : state.live ? 'on' : 'paused';
     bind('liveText', status === 'offline' ? 'Offline' : status === 'on' ? 'Live ON' : 'Live OFF');
     $$('[data-live-chip]').forEach((el) => { el.classList.toggle('paused', status === 'paused'); el.classList.toggle('offline', status === 'offline'); });
     const pb = $('#livePause');
-    if (pb) pb.innerHTML = state.live ? `${icon('pause')}<span>Jeda</span>` : `${icon('play')}<span>Aktifkan</span>`;
+    if (pb) pb.innerHTML = state.live ? `${icon('pause')}<span>Pause</span>` : `${icon('play')}<span>Resume</span>`;
   }
 
   function renderCountdown() {
@@ -1184,7 +1184,7 @@
   }
 
   /* =========================================================
-     KEUANGAN & EMAS
+     FINANCE & 24K GOLD
      ========================================================= */
   function calc() {
     let income = 0, expense = 0, nIn = 0, nOut = 0;
@@ -1206,37 +1206,37 @@
   function renderFinance({ silentChart = false } = {}) {
     const f = calc();
     bind('total', fmtRp(f.total), { bump: true });
-    bind('totalSub', `Kas ${fmtRp(f.kas)} + Emas ${fmtRp(f.gold)}`);
+    bind('totalSub', `Cash ${fmtRp(f.kas)} + Gold ${fmtRp(f.gold)}`);
     bind('kas', fmtRp(f.kas), { bump: true });
     bind('income', fmtRp(f.income));
     bind('expense', fmtRp(f.expense));
     bind('gold', fmtRp(f.gold), { bump: true });
-    bind('goldGram', `≈ ${fmtGram(f.grams)} gram`);
-    bind('goldMeta', `${fmtGram(f.grams)} gr · Antam 24K ${fmtRpShort(f.antam)}/gr`);
-    bind('kasMeta', `${f.nIn} pemasukan · ${f.nOut} pengeluaran`);
-    bind('ratioText', `${fmtRatio(f.ratio)} Tersimpan`);
+    bind('goldGram', `≈ ${fmtGram(f.grams)} g`);
+    bind('goldMeta', `${fmtGram(f.grams)} g · Antam 24K ${fmtRpShort(f.antam)}/g`);
+    bind('kasMeta', `${f.nIn} income · ${f.nOut} expenses`);
+    bind('ratioText', `${fmtRatio(f.ratio)} Saved`);
     bind('ratioPct', fmtRatio(f.ratio));
-    bind('txCount', `${state.txs.length} transaksi tercatat`);
+    bind('txCount', `${state.txs.length} ${state.txs.length === 1 ? 'transaction' : 'transactions'} recorded`);
     const rb = $('#ratioBadge');
     if (rb) rb.className = `badge ${f.ratio >= 50 ? 'badge-green' : f.ratio >= 20 ? 'badge-amber' : 'badge-red'}`;
 
-    // Emas: spot vs Antam
+    // Gold: spot vs Antam
     const xau = price('XAUUSD'), usdidr = price('USDIDR');
     const spotGrUsd = xau / OZ, spotGrIdr = spotGrUsd * usdidr;
-    bind('spotGrUsd', `${usdFmt(spotGrUsd)}/gr`);
-    bind('spotGrIdr', `≈ ${fmtRp(spotGrIdr)}/gr`);
+    bind('spotGrUsd', `${usdFmt(spotGrUsd)}/g`);
+    bind('spotGrIdr', `≈ ${fmtRp(spotGrIdr)}/g`);
     bind('spotOz', `${usdFmt(xau)} / troy oz`);
     bind('antamPrice', fmtPrice('ANTAM'));
     const prem = spotGrIdr > 0 ? ((f.antam / spotGrIdr) - 1) * 100 : 0;
     bind('antamPremium', `Premium ${fmtPct(prem, 1)} vs spot`);
     const goal = state.goldGoal > 0 ? state.goldGoal : (f.grams < 1 ? 1 : Math.floor(f.grams) + 1);
     const pct = clamp((f.grams / goal) * 100, 0, 100);
-    bind('goalLabel', `Menuju ${goal} gram`);
+    bind('goalLabel', `Towards ${goal} ${goal === 1 ? 'gram' : 'grams'}`);
     bind('goalPct', fmtRatio(pct));
     const bar = $('#goalBar'); if (bar) bar.style.width = `${pct}%`;
-    bind('calcNote', `Kurs Antam 24K: ${fmtRp(f.antam)}/gr • ${market.liveCount ? 'live' : 'baseline'}`);
+    bind('calcNote', `Antam 24K Rate: ${fmtRp(f.antam)}/g · ${market.liveCount ? 'live' : 'baseline'}`);
 
-    // Unrealized P/L tabungan emas 24K (jika harga beli rata-rata diisi & saldo > 0)
+    // Unrealized P/L for 24K gold savings (when average buy price is set and balance > 0)
     const plEl = $('#goldPL');
     if (plEl) {
       if (f.gold > 0 && state.goldAvg > 0 && f.antam > 0) {
@@ -1246,13 +1246,13 @@
         const up = plIdr >= 0;
         plEl.hidden = false;
         plEl.className = `gold-pl ${up ? 'up' : 'down'}`;
-        plEl.textContent = `${up ? 'Untung' : 'Rugi'} ${up ? '+' : '−'}${fmtRp(Math.abs(plIdr))} (${fmtPct(plPct)})`;
+        plEl.textContent = `${up ? 'Gain' : 'Loss'} ${up ? '+' : '−'}${fmtRp(Math.abs(plIdr))} (${fmtPct(plPct)})`;
       } else {
         plEl.hidden = true;
       }
     }
 
-    // Slim Asset Allocation Bar (Kas Pribadi vs Emas 24K)
+    // Slim Asset Allocation Bar (Personal Cash vs Gold 24K)
     const kasPos = Math.max(0, f.kas);
     const goldPos = Math.max(0, f.gold);
     const allocTot = kasPos + goldPos;
@@ -1277,9 +1277,9 @@
     const box = $('#goalsList');
     if (!box) return;
     const sub = $('#goalsSub');
-    if (sub) sub.textContent = state.goals.length ? `${state.goals.length} target aktif · tersimpan lokal` : `Belum ada target · buat target tabungan ${USERS[state.user].name}`;
+    if (sub) sub.textContent = state.goals.length ? `${state.goals.length} active ${state.goals.length === 1 ? 'goal' : 'goals'} · saved locally` : `No savings goals yet · create a goal for ${USERS[state.user].name}`;
     if (!state.goals.length) {
-      box.innerHTML = `<div class="empty">${icon('target')}Belum ada target tabungan. Klik "Tambah Target" untuk mulai melacak progres.</div>`;
+      box.innerHTML = `<div class="empty">${icon('target')}No savings goals yet. Click "Add Goal" to start tracking progress.</div>`;
       return;
     }
     box.innerHTML = state.goals.map((g) => {
@@ -1294,8 +1294,8 @@
         <div class="goal-foot">
           <span class="goal-nums"><b>${fmtRp(g.allocatedIdr)}</b> / ${fmtRp(g.targetIdr)}</span>
           <span class="si-acts">
-            <button class="si-edit ripple" type="button" data-edit-goal="${esc(g.id)}" title="Edit target" aria-label="Edit ${esc(g.title)}">${icon('pen')}</button>
-            <button class="si-del ripple" type="button" data-del-goal="${esc(g.id)}" title="Hapus target" aria-label="Hapus ${esc(g.title)}">${icon('trash')}</button>
+            <button class="si-edit ripple" type="button" data-edit-goal="${esc(g.id)}" title="Edit goal" aria-label="Edit ${esc(g.title)}">${icon('pen')}</button>
+            <button class="si-del ripple" type="button" data-del-goal="${esc(g.id)}" title="Delete goal" aria-label="Delete ${esc(g.title)}">${icon('trash')}</button>
           </span>
         </div>
       </article>`;
@@ -1309,15 +1309,15 @@
       .slice()
       .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0));
     if (!items.length) {
-      list.innerHTML = `<li class="empty">${icon('wallet')}Belum ada transaksi ${state.txFilter === 'in' ? 'pemasukan' : state.txFilter === 'out' ? 'pengeluaran' : ''}.</li>`;
+      list.innerHTML = `<li class="empty">${icon('wallet')}No ${state.txFilter === 'in' ? 'income ' : state.txFilter === 'out' ? 'expense ' : ''}transactions yet.</li>`;
       return;
     }
     list.innerHTML = items.map((t, i) => `
       <li class="tx-item ${t.type === 'out' ? 'out' : 'in'}" style="--i:${Math.min(i, 12)}">
         <span class="tx-ico">${icon(t.type === 'in' ? 'in' : 'out')}</span>
-        <div class="tx-body"><strong>${esc(t.desc)}</strong><small>${esc(t.cat || (t.type === 'in' ? 'Pemasukan' : 'Pengeluaran'))} · ${esc(fmtISODate(t.date))}</small></div>
+        <div class="tx-body"><strong>${esc(t.desc)}</strong><small>${esc(t.cat || (t.type === 'in' ? 'Income' : 'Expense'))} · ${esc(fmtISODate(t.date))}</small></div>
         <span class="tx-amt">${t.type === 'in' ? '+' : '−'}${fmtRp(t.amount)}</span>
-        <span class="si-acts"><button class="si-edit ripple" type="button" data-edit-tx="${esc(t.id)}" title="Edit catatan" aria-label="Edit ${esc(t.desc)}">${icon('pen')}</button><button class="si-del ripple" type="button" data-del-tx="${esc(t.id)}" title="Hapus catatan" aria-label="Hapus ${esc(t.desc)}">${icon('trash')}</button></span>
+        <span class="si-acts"><button class="si-edit ripple" type="button" data-edit-tx="${esc(t.id)}" title="Edit transaction" aria-label="Edit ${esc(t.desc)}">${icon('pen')}</button><button class="si-del ripple" type="button" data-del-tx="${esc(t.id)}" title="Delete transaction" aria-label="Delete ${esc(t.desc)}">${icon('trash')}</button></span>
       </li>`).join('');
   }
 
@@ -1329,7 +1329,7 @@
     const sel = $('#txCat');
     sel.innerHTML = CATS[type].map((c) => `<option>${c}</option>`).join('');
     syncGlassSelect(sel);
-    $('#txSubmit span').textContent = type === 'in' ? 'Simpan Pemasukan' : 'Simpan Pengeluaran';
+    $('#txSubmit span').textContent = type === 'in' ? 'Save Income' : 'Save Expense';
   }
 
   function formatMoneyInput(input) {
@@ -1364,7 +1364,7 @@
       e.preventDefault();
       const amtEl = $('#txAmount');
       const amount = parseDigits(amtEl.value);
-      if (!amount) { amtEl.classList.remove('invalid'); void amtEl.offsetWidth; amtEl.classList.add('invalid'); amtEl.focus(); toast('Masukkan nominal terlebih dahulu.', { type: 'error' }); return; }
+      if (!amount) { amtEl.classList.remove('invalid'); void amtEl.offsetWidth; amtEl.classList.add('invalid'); amtEl.focus(); toast('Enter an amount first.', { type: 'error' }); return; }
       const cat = $('#txCat').value;
       const desc = $('#txDesc').value.trim() || cat;
       const date = $('#txDate').value || todayISO();
@@ -1374,8 +1374,8 @@
       amtEl.value = ''; $('#txDesc').value = '';
       txDateUserTouched = false; syncTxDateDefault();
       renderFinance();
-      if (state.txType === 'out' && amount > before.kas) toast(`Pengeluaran dicatat — saldo kas kini ${fmtRp(calc().kas)}.`, { type: 'warn' });
-      else toast(`${state.txType === 'in' ? 'Pemasukan' : 'Pengeluaran'} ${fmtRp(amount)} tersimpan.`, { type: 'success' });
+      if (state.txType === 'out' && amount > before.kas) toast(`Expense saved — cash balance is now ${fmtRp(calc().kas)}.`, { type: 'warn' });
+      else toast(`${state.txType === 'in' ? 'Income' : 'Expense'} ${fmtRp(amount)} saved.`, { type: 'success' });
     });
     $('#txAmount').addEventListener('input', (e) => e.target.classList.remove('invalid'));
 
@@ -1424,7 +1424,7 @@
       const f = calc();
       const idrEl = $('#egIdr'), gEl = $('#egGram'), avgEl = $('#egAvg'), goalEl = $('#egGoal');
       if (idrEl) { idrEl.value = f.gold ? nf(0).format(f.gold) : '0'; idrEl.classList.remove('invalid'); }
-      if (gEl) gEl.value = f.gold ? fmtGram(f.grams) : '0,0000';
+      if (gEl) gEl.value = f.gold ? fmtGram(f.grams) : '0.0000';
       if (avgEl) avgEl.value = state.goldAvg ? nf(0).format(state.goldAvg) : '';
       if (goalEl) { goalEl.value = String(state.goldGoal); syncGlassSelect(goalEl); }
       openModal('editGoldModal');
@@ -1440,8 +1440,8 @@
       const idx = state.txs.findIndex((t) => t.id === b.dataset.delTx); if (idx < 0) return;
       const [removed] = state.txs.splice(idx, 1);
       store.set(uKey('txs'), state.txs); renderFinance();
-      toast(`"${removed.desc}" dihapus.`, {
-        action: 'Urungkan', timeout: 5000,
+      toast(`"${removed.desc}" deleted.`, {
+        action: 'Undo', timeout: 5000,
         onAction: () => { state.txs.splice(idx, 0, removed); store.set(uKey('txs'), state.txs); renderFinance(); }
       });
     });
@@ -1468,13 +1468,13 @@
       const amount = parseDigits(amtEl.value);
       if (!amount || amount > MAX_MONEY) {
         amtEl.classList.remove('invalid'); void amtEl.offsetWidth; amtEl.classList.add('invalid'); amtEl.focus();
-        toast('Masukkan nominal transaksi yang valid.', { type: 'error' });
+        toast('Enter a valid transaction amount.', { type: 'error' });
         return;
       }
       const idx = state.txs.findIndex((x) => x.id === editingTxId);
       if (idx < 0) { closeModal('editTxModal'); editingTxId = null; return; }
       const prev = { ...state.txs[idx] };
-      const cat = String($('#etCat').value || '').trim().slice(0, 40) || (editTxType === 'in' ? 'Pemasukan' : 'Pengeluaran');
+      const cat = String($('#etCat').value || '').trim().slice(0, 40) || (editTxType === 'in' ? 'Income' : 'Expense');
       const desc = String($('#etDesc').value || '').trim().slice(0, 80) || cat;
       const rawDate = $('#etDate').value;
       const date = ISO_DATE_RE.test(rawDate) ? rawDate : (prev.date || todayISO());
@@ -1483,8 +1483,8 @@
       editingTxId = null;
       closeModal('editTxModal');
       renderFinance();
-      toast(`"${desc}" diperbarui (${fmtRp(amount)}).`, {
-        type: 'success', action: 'Urungkan', timeout: 5500,
+      toast(`"${desc}" updated (${fmtRp(amount)}).`, {
+        type: 'success', action: 'Undo', timeout: 5500,
         onAction: () => {
           const i = state.txs.findIndex((x) => x.id === prev.id);
           if (i >= 0) { state.txs[i] = prev; store.set(uKey('txs'), state.txs); renderFinance(); }
@@ -1498,7 +1498,7 @@
       const antam = price('ANTAM');
       const idr = parseDigits($('#egIdr').value);
       const gEl = $('#egGram');
-      if (gEl && antam > 0) gEl.value = idr ? fmtGram(idr / antam) : '0,0000';
+      if (gEl && antam > 0) gEl.value = idr ? fmtGram(idr / antam) : '0.0000';
     });
     $('#egGram')?.addEventListener('input', () => {
       const antam = price('ANTAM');
@@ -1515,7 +1515,7 @@
       const antam = price('ANTAM');
       const v = g > 0 && antam > 0 ? sanitizeGold(Math.round(g * antam)) : 0;
       $('#egIdr').value = v ? nf(0).format(v) : '0';
-      $('#egGram').value = g > 0 ? fmtGram(g) : '0,0000';
+      $('#egGram').value = g > 0 ? fmtGram(g) : '0.0000';
     });
     $('#editGoldForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1534,8 +1534,8 @@
       closeModal('editGoldModal');
       renderFinance();
       syncSettingsUI();
-      toast(`Tabungan emas diperbarui: ${fmtRp(nextGold)} (≈ ${fmtGram(calc().grams)} gr).`, {
-        type: 'success', action: 'Urungkan', timeout: 5500,
+      toast(`Gold savings updated: ${fmtRp(nextGold)} (≈ ${fmtGram(calc().grams)} g).`, {
+        type: 'success', action: 'Undo', timeout: 5500,
         onAction: () => {
           state.goldIDR = prevGold;
           state.goldAvg = prevAvg;
@@ -1554,7 +1554,7 @@
     const openGoalModal = (goalId = null) => {
       const g = goalId ? state.goals.find((x) => x.id === goalId) : null;
       editingGoalId = g ? g.id : null;
-      $('#goalModalTitle').textContent = g ? 'Edit Target Tabungan' : 'Tambah Target Tabungan';
+      $('#goalModalTitle').textContent = g ? 'Edit Savings Goal' : 'Add Savings Goal';
       $('#goalTitle').value = g ? g.title : '';
       $('#goalTarget').value = g && g.targetIdr ? nf(0).format(g.targetIdr) : '';
       $('#goalAlloc').value = g && g.allocatedIdr ? nf(0).format(g.allocatedIdr) : '';
@@ -1571,8 +1571,8 @@
       const [removed] = state.goals.splice(idx, 1);
       store.set(uKey('goals'), state.goals);
       renderGoals();
-      toast(`Target "${removed.title}" dihapus.`, {
-        action: 'Urungkan', timeout: 5000,
+      toast(`Goal "${removed.title}" deleted.`, {
+        action: 'Undo', timeout: 5000,
         onAction: () => { state.goals.splice(idx, 0, removed); store.set(uKey('goals'), state.goals); renderGoals(); }
       });
     });
@@ -1587,8 +1587,8 @@
       const title = titleEl.value.trim().slice(0, 50);
       const targetIdr = parseDigits(targetEl.value);
       const allocatedIdr = sanitizeGold(parseDigits(allocEl.value));
-      if (!title) { titleEl.classList.add('invalid'); titleEl.focus(); toast('Masukkan nama target terlebih dahulu.', { type: 'error' }); return; }
-      if (!targetIdr || targetIdr > MAX_MONEY) { targetEl.classList.add('invalid'); targetEl.focus(); toast('Masukkan nominal target yang valid.', { type: 'error' }); return; }
+      if (!title) { titleEl.classList.add('invalid'); titleEl.focus(); toast('Enter a goal name first.', { type: 'error' }); return; }
+      if (!targetIdr || targetIdr > MAX_MONEY) { targetEl.classList.add('invalid'); targetEl.focus(); toast('Enter a valid target amount.', { type: 'error' }); return; }
       if (editingGoalId) {
         const idx = state.goals.findIndex((x) => x.id === editingGoalId);
         if (idx >= 0) {
@@ -1596,18 +1596,18 @@
           state.goals[idx] = { id: prev.id, title, targetIdr, allocatedIdr };
           store.set(uKey('goals'), state.goals);
           closeModal('goalModal'); editingGoalId = null; renderGoals();
-          toast(`Target "${title}" diperbarui.`, {
-            type: 'success', action: 'Urungkan', timeout: 5000,
+          toast(`Goal "${title}" updated.`, {
+            type: 'success', action: 'Undo', timeout: 5000,
             onAction: () => { const i = state.goals.findIndex((x) => x.id === prev.id); if (i >= 0) { state.goals[i] = prev; store.set(uKey('goals'), state.goals); renderGoals(); } }
           });
           return;
         }
       }
-      if (state.goals.length >= MAX_GOALS) { toast(`Maksimal ${MAX_GOALS} target tabungan.`, { type: 'warn' }); return; }
+      if (state.goals.length >= MAX_GOALS) { toast(`Maximum ${MAX_GOALS} savings goals allowed.`, { type: 'warn' }); return; }
       state.goals.push({ id: uid(), title, targetIdr, allocatedIdr });
       store.set(uKey('goals'), state.goals);
       closeModal('goalModal'); editingGoalId = null; renderGoals();
-      toast(`Target "${title}" ditambahkan.`, { type: 'success' });
+      toast(`Goal "${title}" added.`, { type: 'success' });
     });
 
     $('#finExportBtn')?.addEventListener('click', () => exportBackupJSON());
@@ -1615,13 +1615,13 @@
 
     $('#resetProfile').addEventListener('click', () => {
       const u = USERS[state.user];
-      if (!confirm(`Reset semua catatan keuangan ${u.name} ke Rp 0?`)) return;
+      if (!confirm(`Reset all finance records for ${u.name} to Rp 0?`)) return;
       const prevTx = state.txs, prevGold = state.goldIDR, prevAvg = state.goldAvg;
       state.txs = defaultTxs(state.user); state.goldIDR = DEFAULT_GOLD_IDR; state.goldAvg = 0;
       store.set(uKey('txs'), state.txs); store.set(uKey('goldIDR'), state.goldIDR); store.set(uKey('goldAvg'), 0);
       renderFinance();
-      toast(`Profil keuangan ${u.name} direset ke Rp 0.`, {
-        type: 'success', action: 'Urungkan', timeout: 6000,
+      toast(`${u.name}'s finance profile reset to Rp 0.`, {
+        type: 'success', action: 'Undo', timeout: 6000,
         onAction: () => { state.txs = prevTx; state.goldIDR = prevGold; state.goldAvg = prevAvg; store.set(uKey('txs'), prevTx); store.set(uKey('goldIDR'), prevGold); store.set(uKey('goldAvg'), prevAvg); renderFinance(); }
       });
     });
@@ -1647,7 +1647,7 @@
       const isSet = state.goldMode === 'set';
       if (!inp.value.trim() || (!isSet && raw <= 0)) {
         inp.classList.remove('invalid'); void inp.offsetWidth; inp.classList.add('invalid'); inp.focus();
-        toast('Masukkan nominal tabungan emas terlebih dahulu.', { type: 'error' });
+        toast('Enter a gold savings amount first.', { type: 'error' });
         return;
       }
       const prev = state.goldIDR;
@@ -1660,12 +1660,12 @@
       renderFinance();
       updateGoldPreview();
       const actionMsg = state.goldMode === 'add'
-        ? `Tabungan emas ditambah ${fmtRp(raw)} → ${fmtRp(next)} (≈ ${fmtGram(calc().grams)} gr).`
+        ? `Added ${fmtRp(raw)} to gold savings → ${fmtRp(next)} (≈ ${fmtGram(calc().grams)} g).`
         : state.goldMode === 'sub'
-          ? `Tabungan emas dikurangi ${fmtRp(raw)} → ${fmtRp(next)} (≈ ${fmtGram(calc().grams)} gr).`
-          : `Tabungan emas diperbarui: ${fmtRp(next)} (≈ ${fmtGram(calc().grams)} gr).`;
+          ? `Subtracted ${fmtRp(raw)} from gold savings → ${fmtRp(next)} (≈ ${fmtGram(calc().grams)} g).`
+          : `Gold savings updated: ${fmtRp(next)} (≈ ${fmtGram(calc().grams)} g).`;
       toast(actionMsg, {
-        type: 'success', action: 'Urungkan', timeout: 5500,
+        type: 'success', action: 'Undo', timeout: 5500,
         onAction: () => { state.goldIDR = prev; store.set(uKey('goldIDR'), prev); renderFinance(); }
       });
     });
@@ -1683,16 +1683,16 @@
     $$('#goldMode button').forEach((b) => b.classList.toggle('active', b.dataset.gmode === state.goldMode));
     const lbl = $('#goldFieldLabel'), sub = $('#goldSubmit span'), inp = $('#goldInput');
     if (state.goldMode === 'add') {
-      if (lbl) lbl.textContent = 'Nominal Tambahan (Rp)';
-      if (sub) sub.textContent = 'Tambah ke Tabungan Emas';
+      if (lbl) lbl.textContent = 'Additional Amount (Rp)';
+      if (sub) sub.textContent = 'Add to Gold Savings';
       if (inp) inp.placeholder = '0';
     } else if (state.goldMode === 'sub') {
-      if (lbl) lbl.textContent = 'Nominal Pengurangan (Rp)';
-      if (sub) sub.textContent = 'Kurangi Tabungan Emas';
+      if (lbl) lbl.textContent = 'Subtract Amount (Rp)';
+      if (sub) sub.textContent = 'Subtract from Gold Savings';
       if (inp) inp.placeholder = '0';
     } else {
-      if (lbl) lbl.textContent = 'Edit Total Tabungan Emas (Rp)';
-      if (sub) sub.textContent = 'Simpan Total Tabungan Emas';
+      if (lbl) lbl.textContent = 'Set Total Gold Balance (Rp)';
+      if (sub) sub.textContent = 'Save Total Gold Balance';
       if (inp) {
         inp.placeholder = nf(0).format(state.goldIDR);
         if (!inp.value.trim() && state.goldIDR > 0) inp.value = nf(0).format(state.goldIDR);
@@ -1706,7 +1706,7 @@
     const raw = parseDigits($('#goldInput')?.value || '');
     const antam = price('ANTAM');
     if (!raw && state.goldMode !== 'set') {
-      pv.textContent = 'Masukkan nominal untuk melihat estimasi gram emas.';
+      pv.textContent = 'Enter an amount to see estimated gold grams.';
       return;
     }
     const next = state.goldMode === 'add' ? sanitizeGold(state.goldIDR + raw)
@@ -1714,9 +1714,9 @@
         : sanitizeGold(raw);
     const nextGr = antam > 0 ? next / antam : 0;
     const diffGr = antam > 0 ? raw / antam : 0;
-    if (state.goldMode === 'add') pv.textContent = `Estimasi: +${fmtGram(diffGr)} gr → Total ${fmtRp(next)} (≈ ${fmtGram(nextGr)} gr)`;
-    else if (state.goldMode === 'sub') pv.textContent = `Estimasi: −${fmtGram(diffGr)} gr → Sisa ${fmtRp(next)} (≈ ${fmtGram(nextGr)} gr)`;
-    else pv.textContent = `Total baru: ${fmtRp(next)} (≈ ${fmtGram(nextGr)} gr)`;
+    if (state.goldMode === 'add') pv.textContent = `Estimate: +${fmtGram(diffGr)} g → Total ${fmtRp(next)} (≈ ${fmtGram(nextGr)} g)`;
+    else if (state.goldMode === 'sub') pv.textContent = `Estimate: −${fmtGram(diffGr)} g → Remaining ${fmtRp(next)} (≈ ${fmtGram(nextGr)} g)`;
+    else pv.textContent = `New total: ${fmtRp(next)} (≈ ${fmtGram(nextGr)} g)`;
   }
 
   function syncCalc() {
@@ -1732,10 +1732,10 @@
   }
 
   /* =========================================================
-     JADWAL HARIAN
+     DAILY SCHEDULE
      ========================================================= */
   const isPpaItem = (it) => !!it && (it.type === 'ppa' || /\bppa\b/i.test(String(it.title || '')));
-  const isLesItem = (it) => !!it && !isPpaItem(it) && (it.type === 'les' || /\bles\b/i.test(String(it.title || '')));
+  const isLesItem = (it) => !!it && !isPpaItem(it) && (it.type === 'les' || /\b(les|tutoring|quran)\b/i.test(String(it.title || '')));
   const isTimedReminderItem = (it) => !!it && !isPpaItem(it) && !!parseScheduleWindow(it.time);
 
   function schedItemHTML(it, i, { del = false } = {}) {
@@ -1744,9 +1744,9 @@
     return `<li class="sched-item t-${esc(it.type)}" style="--i:${i}">
       <span class="si-ico">${icon(m.icon)}</span>
       <div class="si-body"><strong>${esc(it.title)}</strong>
-        <div class="si-meta"><span class="badge b-${esc(it.type)}">${m.label}</span>${it.time ? `<span class="si-time">${icon('clock')}${esc(it.time)}</span>` : ''}${hasNotif ? `<span class="si-rem" title="Pengingat otomatis aktif">${icon('bell')}Notif</span>` : ''}</div>
+        <div class="si-meta"><span class="badge b-${esc(it.type)}">${m.label}</span>${it.time ? `<span class="si-time">${icon('clock')}${esc(it.time)}</span>` : ''}${hasNotif ? `<span class="si-rem" title="Automatic reminder enabled">${icon('bell')}Alert</span>` : ''}</div>
       </div>
-      ${del ? `<span class="si-acts"><button class="si-edit ripple" type="button" data-edit-sched="${esc(it.id)}" title="Edit jadwal" aria-label="Edit ${esc(it.title)}">${icon('pen')}</button><button class="si-del ripple" type="button" data-del-sched="${esc(it.id)}" title="Hapus jadwal" aria-label="Hapus ${esc(it.title)}">${icon('trash')}</button></span>` : ''}
+      ${del ? `<span class="si-acts"><button class="si-edit ripple" type="button" data-edit-sched="${esc(it.id)}" title="Edit schedule" aria-label="Edit ${esc(it.title)}">${icon('pen')}</button><button class="si-del ripple" type="button" data-del-sched="${esc(it.id)}" title="Delete schedule" aria-label="Delete ${esc(it.title)}">${icon('trash')}</button></span>` : ''}
     </li>`;
   }
   const emptySched = (msg) => `<li class="empty">${icon('calendar')}${msg}</li>`;
@@ -1755,7 +1755,7 @@
     const m = Math.max(1, Math.round(mins));
     const h = Math.floor(m / 60), rem = m % 60;
     if (!h) return `${rem}m`;
-    return rem ? `${h}j ${rem}m` : `${h}j`;
+    return rem ? `${h}h ${rem}m` : `${h}h`;
   }
 
   function updateNextSessionPill(now = nowDate()) {
@@ -1773,14 +1773,14 @@
     if (ongoing) {
       pill.hidden = false;
       pill.className = 'next-sess-pill is-live';
-      pill.innerHTML = `${icon('clock')}<span>${esc(ongoing.item.title)} berlangsung</span>`;
+      pill.innerHTML = `${icon('clock')}<span>${esc(ongoing.item.title)} in progress</span>`;
       return;
     }
     const next = timed.find((x) => x.range.startMin > nowMin);
     if (next) {
       pill.hidden = false;
       pill.className = `next-sess-pill${isLesItem(next.item) ? ' is-les' : ''}`;
-      pill.innerHTML = `${icon('clock')}<span>${esc(next.item.title)} dalam ${fmtCountdownCompact(next.range.startMin - nowMin)}</span>`;
+      pill.innerHTML = `${icon('clock')}<span>${esc(next.item.title)} in ${fmtCountdownCompact(next.range.startMin - nowMin)}</span>`;
       return;
     }
     pill.hidden = true;
@@ -1791,7 +1791,7 @@
     bind('todayLabel', `${dateLong(now)} · ${timeWIB(now)} WIB`);
     const items = state.schedule[ti] || [];
     bind('todayCount', String(items.length));
-    $('#todayList').innerHTML = items.length ? items.map((it, i) => schedItemHTML(it, i)).join('') : emptySched('Tidak ada jadwal hari ini. Waktunya istirahat!');
+    $('#todayList').innerHTML = items.length ? items.map((it, i) => schedItemHTML(it, i)).join('') : emptySched('No activities scheduled today.');
     updateNextSessionPill(now);
   }
 
@@ -1834,7 +1834,8 @@
     bind('liveClockTime', `${t} WIB`);
     bind('todayLabel', `${dateLong(now)} · ${t} WIB`);
     if (state.schedDay === ti && $('#daySub')) {
-      $('#daySub').textContent = `${state.schedule[ti].length} kegiatan · ${dateLong(now)} · ${t} WIB`;
+      const cnt = state.schedule[ti].length;
+      $('#daySub').textContent = `${cnt} ${cnt === 1 ? 'activity' : 'activities'} · ${dateLong(now)} · ${t} WIB`;
     }
     syncTodayRollover(now);
     const mk = t.slice(0, 5);
@@ -1868,8 +1869,8 @@
   function renderSchedule({ smoothTab = true } = {}) {
     const now = nowDate();
     const ti = todayIdx(now);
-    const tabs = DAYS.map((d, i) => `<button class="day-tab ripple ${state.schedDay === i ? 'active' : ''} ${i === ti ? 'today' : ''}" role="tab" data-day-idx="${i}" aria-selected="${state.schedDay === i}">${d}<small>${state.schedule[i].length} kegiatan</small></button>`).join('')
-      + `<button class="day-tab week ripple ${state.schedDay === 'week' ? 'active' : ''}" role="tab" data-day-idx="week">${icon('grid')}Ringkasan 1 Minggu</button>`;
+    const tabs = DAYS.map((d, i) => `<button class="day-tab ripple ${state.schedDay === i ? 'active' : ''} ${i === ti ? 'today' : ''}" role="tab" data-day-idx="${i}" aria-selected="${state.schedDay === i}">${d}<small>${state.schedule[i].length} ${state.schedule[i].length === 1 ? 'item' : 'items'}</small></button>`).join('')
+      + `<button class="day-tab week ripple ${state.schedDay === 'week' ? 'active' : ''}" role="tab" data-day-idx="week">${icon('grid')}Weekly Overview</button>`;
     $('#dayTabs').innerHTML = tabs;
 
     const isWeek = state.schedDay === 'week';
@@ -1878,18 +1879,19 @@
     if (isWeek) {
       $('#weekPanel').innerHTML = DAYS.map((d, i) => `
         <article class="card week-card ${i === ti ? 'today' : ''}" data-day-idx="${i}" tabindex="0">
-          <div class="wc-head"><strong>${d}</strong><span>${i === ti ? '● Hari ini · ' : ''}${state.schedule[i].length} kegiatan</span></div>
-          <ul class="wc-list">${state.schedule[i].map((it) => `<li><span>${esc(it.title)}${isTimedReminderItem(it) && state.lesRemind && parseScheduleWindow(it.time) ? `<span class="wc-bell" title="Pengingat otomatis aktif">${icon('bell')}</span>` : ''}</span>${it.time ? `<span class="wc-time">${esc(it.time.replace(' WIB', ''))}</span>` : `<span class="badge b-${esc(it.type)}">${(TYPE_META[it.type] || TYPE_META.custom).label}</span>`}</li>`).join('') || '<li><span>Kosong</span></li>'}</ul>
+          <div class="wc-head"><strong>${d}</strong><span>${i === ti ? '● Today · ' : ''}${state.schedule[i].length} ${state.schedule[i].length === 1 ? 'activity' : 'activities'}</span></div>
+          <ul class="wc-list">${state.schedule[i].map((it) => `<li><span>${esc(it.title)}${isTimedReminderItem(it) && state.lesRemind && parseScheduleWindow(it.time) ? `<span class="wc-bell" title="Automatic reminder enabled">${icon('bell')}</span>` : ''}</span>${it.time ? `<span class="wc-time">${esc(it.time.replace(' WIB', ''))}</span>` : `<span class="badge b-${esc(it.type)}">${(TYPE_META[it.type] || TYPE_META.custom).label}</span>`}</li>`).join('') || '<li><span>Empty</span></li>'}</ul>
         </article>`).join('');
     } else {
       const di = state.schedDay;
-      $('#dayTitle').textContent = `Jadwal ${DAYS[di]}`;
+      const cnt = state.schedule[di].length;
+      $('#dayTitle').textContent = `${DAYS[di]} Schedule`;
       $('#daySub').textContent = di === ti
-        ? `${state.schedule[di].length} kegiatan · ${dateLong(now)} · ${timeWIB(now)} WIB`
-        : `${state.schedule[di].length} kegiatan · ${dateForWeekDayIdx(di, now)}`;
+        ? `${cnt} ${cnt === 1 ? 'activity' : 'activities'} · ${dateLong(now)} · ${timeWIB(now)} WIB`
+        : `${cnt} ${cnt === 1 ? 'activity' : 'activities'} · ${dateForWeekDayIdx(di, now)}`;
       $('#dayTodayBadge').hidden = di !== ti;
       const items = state.schedule[di];
-      $('#dayList').innerHTML = items.length ? items.map((it, i) => schedItemHTML(it, i, { del: true })).join('') : emptySched('Belum ada jadwal. Tambahkan lewat formulir.');
+      $('#dayList').innerHTML = items.length ? items.map((it, i) => schedItemHTML(it, i, { del: true })).join('') : emptySched('No schedule items yet. Add one using the form.');
       $('#sDay').value = String(di);
       syncGlassSelect($('#sDay'));
     }
@@ -1949,8 +1951,8 @@
       const idx = list.findIndex((x) => x.id === b.dataset.delSched); if (idx < 0) return;
       const [removed] = list.splice(idx, 1);
       store.set(uKey('schedule'), state.schedule); renderSchedule();
-      toast(`"${removed.title}" dihapus dari ${DAYS[di]}.`, {
-        action: 'Urungkan', timeout: 5000,
+      toast(`"${removed.title}" removed from ${DAYS[di]}.`, {
+        action: 'Undo', timeout: 5000,
         onAction: () => { state.schedule[di].splice(idx, 0, removed); store.set(uKey('schedule'), state.schedule); renderSchedule(); }
       });
     });
@@ -1996,9 +1998,9 @@
       closeModal('editSchedModal');
       renderSchedule();
       if (isTimedReminderItem(updated)) checkLesReminders();
-      const msg = toDay === fromDay ? `"${title}" diperbarui.` : `"${title}" dipindah ke ${DAYS[toDay]}.`;
+      const msg = toDay === fromDay ? `"${title}" updated.` : `"${title}" moved to ${DAYS[toDay]}.`;
       toast(msg, {
-        type: 'success', action: 'Urungkan', timeout: 5500,
+        type: 'success', action: 'Undo', timeout: 5500,
         onAction: () => {
           state.schedule = snapshot;
           state.schedDay = prevSchedDay;
@@ -2026,12 +2028,12 @@
       titleEl.value = ''; $('#sStart').value = ''; $('#sEnd').value = '';
       state.schedDay = di; renderSchedule();
       if (isTimedReminderItem(item)) checkLesReminders();
-      toast(`"${title}" ditambahkan ke ${DAYS[di]}.`, { type: 'success' });
+      toast(`"${title}" added to ${DAYS[di]}.`, { type: 'success' });
     });
   }
 
   /* =========================================================
-     PENGINGAT SEMUA JADWAL LES (SEMUA USER · CHIME HALUS)
+     SCHEDULE REMINDERS (ALL PROFILES · SOFT CHIME)
      ========================================================= */
   let lesAudioCtx = null;
   let lesReverbBuf = null;
@@ -2191,7 +2193,7 @@
         g.connect(wetBus);
       };
 
-      // Whisper-soft warm harmonic halo underneath (C4 + G4 + B4)
+      // Whisper-soft warm harmonic glow underneath (C4 + G4 + B4)
       const padGain = ctx.createGain();
       padGain.gain.setValueAtTime(0.0001, t0);
       padGain.gain.linearRampToValueAtTime(0.068, t0 + 0.28);
@@ -2208,7 +2210,7 @@
       padGain.connect(dryBus);
       padGain.connect(wetBus);
 
-      // Singkat, bening, super smooth (~2 detik): E5 -> G5 -> B5 -> D6 (+ E6 halus saat tepat mulai)
+      // Short, clear chime (~2s): E5 -> G5 -> B5 -> D6 (+ E6 on start)
       playBell(659.25, 0.00, 1.15, 0.24);
       playBell(783.99, 0.13, 1.25, 0.26);
       playBell(987.77, 0.26, 1.38, 0.27);
@@ -2321,9 +2323,9 @@
 
   function fmtDurShort(mins) {
     const m = Math.max(0, Math.round(mins));
-    if (m < 60) return `${m} menit`;
+    if (m < 60) return `${m} min`;
     const h = Math.floor(m / 60), rem = m % 60;
-    return rem ? `${h} jam ${rem} mnt` : `${h} jam`;
+    return rem ? `${h}h ${rem}m` : `${h}h`;
   }
 
   function getAllTimedReminderItems() {
@@ -2457,9 +2459,8 @@
     if (isNativeApp()) {
       if (state.lesSound) playLesChime(kind);
       if (getNotifPerm() !== 'granted') return 'blocked';
-      const uName = USERS[state.user].name;
-      const nTitle = osTitle || `${title} • ZashFlow`;
-      const nBody = body || `Pengingat jadwal ${uName}`;
+      const nTitle = osTitle || title || 'ZashFlow';
+      const nBody = body || 'Scheduled reminder.';
       const m = notifMgr();
       if (m && typeof m.showImmediateNativeNotification === 'function') {
         try {
@@ -2492,14 +2493,14 @@
     const ico = new URL(state.user === 'niza' ? './icon-pink-any.png?v=6' : './icon-blue-any.png?v=6', location.href).href;
     const badgeIco = new URL('./badge.png?v=1', location.href).href;
     const uName = USERS[state.user].name;
-    const swTitle = osTitle || `${title} • ZashFlow`;
-    const swBody = body || `Pengingat jadwal ${uName}`;
+    const swTitle = osTitle || title || 'ZashFlow';
+    const swBody = body || 'Scheduled reminder.';
     const targetUrl = new URL(`${isNizaPage() ? './niza.html' : './index.html'}?user=${encodeURIComponent(state.user)}&view=schedule`, location.href).href;
     const isSilent = !state.lesSound;
     const nData = { url: targetUrl, view: 'schedule', user: state.user };
     const opts = {
       body: swBody,
-      lang: 'id',
+      lang: 'en',
       dir: 'ltr',
       icon: ico,
       badge: badgeIco,
@@ -2508,8 +2509,8 @@
       requireInteraction: true,
       vibrate: isSilent ? [180, 80, 180] : [300, 120, 300, 120, 450],
       actions: [
-        { action: 'open', title: 'Buka Jadwal' },
-        { action: 'dismiss', title: 'Tutup' }
+        { action: 'open', title: 'Open Schedule' },
+        { action: 'dismiss', title: 'Dismiss' }
       ],
       timestamp: Date.now(),
       data: nData
@@ -2560,7 +2561,7 @@
       };
       const webOpts = {
         body: swBody,
-        lang: 'id',
+        lang: 'en',
         dir: 'ltr',
         icon: ico,
         badge: badgeIco,
@@ -2619,7 +2620,7 @@
     const sBtn = $('#lesSoundBtn');
     if (sBtn) {
       sBtn.setAttribute('aria-pressed', String(state.lesSound));
-      sBtn.innerHTML = `${icon(state.lesSound ? 'volume' : 'volume-x')}<span>${state.lesSound ? 'Suara ON' : 'Senyap'}</span>`;
+      sBtn.innerHTML = `${icon(state.lesSound ? 'volume' : 'volume-x')}<span>${state.lesSound ? 'Sound ON' : 'Muted'}</span>`;
     }
 
     const perm = getNotifPerm();
@@ -2630,12 +2631,12 @@
     if (permBtn) {
       permBtn.hidden = !(perm === 'default' || needsStandaloneActivate || needsXiaomiFloat);
       const lbl = permBtn.querySelector('span');
-      if (lbl) lbl.textContent = needsXiaomiFloat ? 'Atur Floating' : 'Aktifkan Notif';
+      if (lbl) lbl.textContent = needsXiaomiFloat ? 'Enable Floating' : 'Enable Alerts';
     }
     const permHint = $('#lesPermHint');
     if (permHint) {
       if (state.lesRemind && perm === 'denied') {
-        permHint.textContent = 'Izin notifikasi diblokir di browser — izinkan notifikasi pada pengaturan situs lalu ketuk Aktifkan Notif.';
+        permHint.textContent = 'Notifications are blocked in your browser. Allow notifications in site settings and tap Enable Alerts.';
         permHint.hidden = false;
       } else {
         permHint.hidden = true;
@@ -2653,7 +2654,7 @@
         chipsEl.innerHTML = allItems.map((x) => {
           const tShort = String(x.item.time || '').replace(/\s*WIB$/i, '');
           const isPpa = x.item.type === 'ppa';
-          return `<button type="button" class="lr-tag ${isPpa ? 'is-ppa' : 'is-les'} ripple" data-les-day="${x.dayIdx}" title="Buka jadwal ${DAYS[x.dayIdx]}">${icon('bell')}<b>${DAYS_SHORT[x.dayIdx]}</b> ${esc(x.item.title)} <span>${esc(tShort)}</span></button>`;
+          return `<button type="button" class="lr-tag ${isPpa ? 'is-ppa' : 'is-les'} ripple" data-les-day="${x.dayIdx}" title="Open ${DAYS[x.dayIdx]} schedule">${icon('bell')}<b>${DAYS_SHORT[x.dayIdx]}</b> ${esc(x.item.title)} <span>${esc(tShort)}</span></button>`;
         }).join('');
       }
     }
@@ -2662,20 +2663,20 @@
     if (!nextEl) return;
     const uName = USERS[state.user].name;
     if (!state.lesRemind) {
-      nextEl.textContent = `Pengingat otomatis jadwal Les ${uName} sedang dimatikan.`;
+      nextEl.textContent = `Schedule reminders for ${uName} are currently paused.`;
       return;
     }
     const next = findNextReminder(now);
     if (!next) {
-      nextEl.textContent = `Belum ada jadwal Les berwaktu untuk ${uName}.`;
+      nextEl.textContent = `No timed schedule sessions for ${uName}.`;
     } else if (next.ongoing) {
-      nextEl.textContent = `${allItems.length} jadwal Les ${uName} aktif · Sedang berlangsung: ${next.item.title} (${next.item.time})`;
+      nextEl.textContent = `${allItems.length} active sessions · In progress: ${next.item.title} (${next.item.time})`;
     } else if (next.offset === 0) {
-      nextEl.textContent = `${allItems.length} jadwal Les ${uName} aktif · Hari ini ${next.item.title} (${next.item.time}) · ${fmtDurShort(next.minsUntil)} lagi`;
+      nextEl.textContent = `${allItems.length} active sessions · Today ${next.item.title} (${next.item.time}) · in ${fmtDurShort(next.minsUntil)}`;
     } else if (next.offset === 1) {
-      nextEl.textContent = `${allItems.length} jadwal Les ${uName} aktif · Besok (${DAYS[next.dayIdx]}) ${next.item.title} (${next.item.time})`;
+      nextEl.textContent = `${allItems.length} active sessions · Tomorrow (${DAYS[next.dayIdx]}) ${next.item.title} (${next.item.time})`;
     } else {
-      nextEl.textContent = `${allItems.length} jadwal Les ${uName} aktif · Terdekat: ${DAYS[next.dayIdx]} ${next.item.title} (${next.item.time})`;
+      nextEl.textContent = `${allItems.length} active sessions · Next: ${DAYS[next.dayIdx]} ${next.item.title} (${next.item.time})`;
     }
   }
 
@@ -2695,7 +2696,6 @@
       const msInSec = ((nowMs % 1000) + 1000) % 1000;
       const ico = new URL(state.user === 'niza' ? './icon-pink-any.png?v=6' : './icon-blue-any.png?v=6', location.href).href;
       const badgeIco = new URL('./badge.png?v=1', location.href).href;
-      const uName = USERS[state.user].name;
       const targetUrl = new URL(`${isNizaPage() ? './niza.html' : './index.html'}?user=${encodeURIComponent(state.user)}&view=schedule`, location.href).href;
       const isSilent = !state.lesSound;
       for (let offset = 0; offset < 2; offset++) {
@@ -2712,8 +2712,8 @@
           const fireMs = nowMs + ((deltaMin * 60 - wib.second) * 1000) - msInSec;
           if (fireMs <= nowMs + 1000) continue;
           const trigOpts = {
-            body: `${DAYS[di]} · ${it.time} · ${uName}`,
-            lang: 'id',
+            body: `${it.time} · in ${state.lesLead} min`,
+            lang: 'en',
             dir: 'ltr',
             icon: ico,
             badge: badgeIco,
@@ -2721,17 +2721,17 @@
             renotify: true,
             requireInteraction: true,
             actions: [
-              { action: 'open', title: 'Buka Jadwal' },
-              { action: 'dismiss', title: 'Tutup' }
+              { action: 'open', title: 'Open Schedule' },
+              { action: 'dismiss', title: 'Dismiss' }
             ],
             showTrigger: new TimestampTrigger(fireMs),
             data: { url: targetUrl, view: 'schedule', user: state.user }
           };
           trigOpts.vibrate = isSilent ? [180, 80, 180] : [300, 120, 300, 120, 450];
-          await reg.showNotification(`Pengingat ${it.title} · ${state.lesLead} menit lagi`, trigOpts).catch(() => {});
+          await reg.showNotification(String(it.title || 'Reminder').trim(), trigOpts).catch(() => {});
         }
       }
-    } catch { /* showTrigger opsional per browser */ }
+    } catch { /* showTrigger optional per browser */ }
   }
 
   let reminderWorker = null;
@@ -2842,13 +2842,10 @@
         if (!fired[key] && !(legacyKey && fired[legacyKey])) {
           fired[key] = now.getTime();
           dirty = true;
-          const uName = USERS[state.user].name;
-          const osTitle = isPre
-            ? `Pengingat ${it.title} · ${minsLeft} menit lagi`
-            : `Waktunya ${it.title} Sekarang`;
+          const osTitle = String(it.title || 'Reminder').trim();
           const osBody = isPre
-            ? `${DAYS[ti]} · ${it.time} · ${uName}`
-            : `Dimulai sekarang · ${DAYS[ti]} · ${it.time} · ${uName}`;
+            ? `${it.time} · in ${minsLeft} min`
+            : String(it.time || '').trim();
           sendLesNotification(osTitle, osBody, {
             tag: makeReminderTag(state.user, todayStr, it.id || it.title, kind),
             kind,
@@ -2879,7 +2876,7 @@
       store.set('xiaomiFloatConfirmed', true);
       renderLesReminderCard();
       try { window.ZashFlowNative.openFloatingSettings(); } catch { /* noop */ }
-      toast('Nyalakan sakelar "Floating notifications" lalu kembali ke ZashFlow.', { type: 'info', timeout: 5200 });
+      toast('Enable Floating notifications, then return to ZashFlow.', { type: 'info', timeout: 5200 });
       return;
     }
     if (isNativeApp()) {
@@ -2895,29 +2892,28 @@
           renderLesReminderCard();
           syncScheduleToNative();
           refreshNotifSetupUI();
-          const uName = USERS[state.user].name;
-          await sendLesNotification('Pengingat Jadwal Aktif', `Semua jadwal Les ${uName} siap diingatkan ${state.lesLead} menit sebelum mulai.`, {
+          await sendLesNotification('ZashFlow', 'Schedule alerts are active.', {
             tag: `zashflow-sched-enabled-${state.user}`,
             kind: 'pre',
-            osTitle: 'Pengingat Jadwal Aktif'
+            osTitle: 'ZashFlow'
           });
-          toast(`Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`, { type: 'success', timeout: 4200 });
+          toast(state.lesSound ? 'Floating alerts enabled.' : 'Floating alerts enabled (muted).', { type: 'success', timeout: 4200 });
         } else {
           renderLesReminderCard();
           refreshNotifSetupUI();
-          toast('Izinkan notifikasi agar pengingat mengambang muncul otomatis di HP.', { type: 'info', timeout: 4800 });
+          toast('Allow notifications to receive schedule reminders.', { type: 'info', timeout: 4800 });
         }
         return;
       }
     }
     const perm = getNotifPerm();
     if (perm === 'unsupported') {
-      toast('Browser ini belum mendukung notifikasi sistem mengambang. Buka lewat Chrome/Edge/PWA.', { type: 'info', timeout: 4800 });
+      toast('This browser does not support system notifications.', { type: 'info', timeout: 4800 });
       renderLesReminderCard();
       return;
     }
     if (perm === 'denied') {
-      toast('Izin notifikasi browser diblokir. Aktifkan di pengaturan situs agar muncul mengambang di HP & semua tab Web.', { type: 'warn', timeout: 5200 });
+      toast('Notifications are blocked. Enable them in browser site settings.', { type: 'warn', timeout: 5200 });
       renderLesReminderCard();
       return;
     }
@@ -2933,29 +2929,26 @@
         renderLesReminderCard();
         scheduleExactReminderTimer();
         scheduleSWStateSync();
-        const uName = USERS[state.user].name;
-        const title = 'Pengingat Jadwal Aktif';
-        const body = `Semua jadwal Les ${uName} siap diingatkan ${state.lesLead} menit sebelum mulai.`;
-        const via = await sendLesNotification(title, body, {
+        const via = await sendLesNotification('ZashFlow', 'Schedule alerts are active.', {
           tag: `zashflow-sched-enabled-${state.user}`,
           kind: 'pre',
-          osTitle: 'Pengingat Jadwal Aktif'
+          osTitle: 'ZashFlow'
         });
         autoEnableBackgroundPush();
         const isAndroidWeb = /Android/i.test(navigator.userAgent || '');
         const okMsg = isAndroidWeb
-          ? `Izin notifikasi Web aktif! Di HP Xiaomi/HyperOS, pastikan juga "Floating notifications" aktif di Pengaturan notifikasi (General).`
-          : `Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`;
+          ? 'Browser notifications enabled. Install the native ZashFlow app for floating alerts.'
+          : (state.lesSound ? 'Browser notifications enabled.' : 'Browser notifications enabled (muted).');
         toast((via === 'sw' || via === 'web' || via === 'push' || via === 'native')
           ? okMsg
-          : 'Izin aktif, namun browser memblokir notifikasi sistem di mode ini. Buka lewat HTTPS/localhost atau muat ulang halaman.', { type: (via === 'sw' || via === 'web' || via === 'push' || via === 'native') ? 'success' : 'info', timeout: isAndroidWeb ? 6400 : 5200 });
+          : 'Permission granted, but browser notifications are unavailable in this context.', { type: (via === 'sw' || via === 'web' || via === 'push' || via === 'native') ? 'success' : 'info', timeout: 5200 });
       } else {
         renderLesReminderCard();
-        toast('Izinkan notifikasi browser agar pengingat mengambang bisa muncul di tab & aplikasi mana pun.', { type: 'info', timeout: 4800 });
+        toast('Allow notifications to receive schedule reminders.', { type: 'info', timeout: 4800 });
       }
     } catch {
       renderLesReminderCard();
-      toast('Gagal meminta izin notifikasi browser.', { type: 'warn' });
+      toast('Could not request browser notification permission.', { type: 'warn' });
     }
   }
 
@@ -2975,15 +2968,8 @@
           renderLesReminderCard();
         } catch { /* noop */ }
       }
-      const next = findNextReminder();
-      const fallbackTitle = 'Les';
-      const fallbackTime = '16:30 – 19:30 WIB';
-      const fallbackDay = 3;
-      const item = next ? next.item : { title: fallbackTitle, time: fallbackTime };
-      const dayIdx = next ? next.dayIdx : fallbackDay;
-      const uName = USERS[state.user].name;
-      const osTitle = `Pengingat ${item.title} · ${state.lesLead} menit lagi`;
-      const osBody = `${DAYS[dayIdx]} · ${item.time} · ${uName}`;
+      const osTitle = 'ZashFlow';
+      const osBody = 'Floating notifications are active.';
       const testTag = `zashflow-sched-test-${state.user}`;
 
       const via = await sendLesNotification(osTitle, osBody, {
@@ -2998,13 +2984,13 @@
           store.set('notifActivatedStandalone', true);
           renderLesReminderCard();
         }
-        toast('Tes notifikasi sedang berjalan', { type: 'success', timeout: 3600 });
+        toast('Test alert sent.', { type: 'success', timeout: 3600 });
       } else if (getNotifPerm() === 'default') {
-        toast('Klik "Aktifkan Notif" lalu pilih Izinkan agar notifikasi mengambang muncul di tab & aplikasi mana pun.', { type: 'info', timeout: 5200 });
+        toast('Tap Enable Alerts and allow notifications first.', { type: 'info', timeout: 5200 });
       } else if (getNotifPerm() === 'denied') {
-        toast('Izin notifikasi situs diblokir — aktifkan di pengaturan browser agar notifikasi mengambang muncul di HP & semua tab.', { type: 'warn', timeout: 5400 });
+        toast('Notifications are blocked in browser site settings.', { type: 'warn', timeout: 5400 });
       } else {
-        toast('Izin aktif, namun browser memblokir notifikasi sistem di mode ini. Buka lewat HTTPS/localhost atau muat ulang halaman.', { type: 'info', timeout: 5400 });
+        toast('Notifications are unavailable in this browser mode.', { type: 'info', timeout: 5400 });
       }
     } finally {
       setTimeout(() => { testNotifBusy = false; }, 700);
@@ -3029,7 +3015,7 @@
         autoEnableBackgroundPush();
       }
       scheduleSWStateSync();
-      toast(state.lesRemind ? 'Pengingat jadwal Les aktif.' : 'Pengingat jadwal dimatikan.', { type: state.lesRemind ? 'success' : 'info' });
+      toast(state.lesRemind ? 'Schedule reminders enabled.' : 'Schedule reminders paused.', { type: state.lesRemind ? 'success' : 'info' });
     });
     $('#lesSoundBtn')?.addEventListener('click', () => {
       state.lesSound = !state.lesSound;
@@ -3039,9 +3025,9 @@
       scheduleSWStateSync();
       if (state.lesSound) {
         playLesChime('pre');
-        toast('Suara chime halus notifikasi aktif.', { type: 'success' });
+        toast('Notification sound enabled.', { type: 'success' });
       } else {
-        toast('Suara notifikasi dimatikan (mode senyap).', { type: 'info' });
+        toast('Notification sound muted.', { type: 'info' });
       }
     });
     $('#lesLeadSelect')?.addEventListener('change', (e) => {
@@ -3050,7 +3036,7 @@
       renderLesReminderCard();
       checkLesReminders();
       scheduleSWStateSync();
-      toast(`Pengingat diatur ${state.lesLead} menit sebelum jadwal mulai.`, { type: 'success' });
+      toast(`Reminders set to ${state.lesLead} minutes before start.`, { type: 'success' });
     });
     $('#lesAllChips')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-les-day]');
@@ -3077,107 +3063,107 @@
   }
 
   /* =========================================================
-     BERITA PASAR
+     MARKET NEWS
      ========================================================= */
   const NEWS = [
     {
-      id: 'n1', cat: 'Emas', asset: 'XAUUSD', h: 1.2, read: 3,
-      title: 'Emas Spot Bertahan di {XAUUSD}, Pasar Menimbang Arah Suku Bunga Global',
-      summary: 'Harga emas dunia bergerak {chg:XAUUSD} dalam 24 jam terakhir. Pelaku pasar masih mencermati sinyal bank sentral dan pergerakan dolar AS.',
+      id: 'n1', cat: 'Gold', asset: 'XAUUSD', h: 1.2, read: 3,
+      title: 'Spot Gold Holds at {XAUUSD} as Markets Weigh Global Rate Path',
+      summary: 'Global spot gold moved {chg:XAUUSD} over the past 24 hours. Traders remain focused on central bank guidance and US dollar strength.',
       body: [
-        'Harga emas spot dunia (XAU/USD) saat ini berada di kisaran {XAUUSD} per troy ounce, atau sekitar {SPOTGR} per gram dalam kurs dolar AS. Dalam 24 jam terakhir, harga bergerak {chg:XAUUSD}.',
-        'Emas secara historis bergerak berlawanan dengan imbal hasil riil dan kekuatan dolar AS. Ketika ekspektasi penurunan suku bunga menguat, emas cenderung mendapat dukungan karena biaya peluang memegang aset tanpa bunga menjadi lebih rendah. Sebaliknya, data ekonomi yang terlalu kuat bisa menahan laju kenaikan.',
-        'Bagi penabung emas jangka panjang, fluktuasi harian bukan sinyal utama. Strategi menabung rutin dengan nominal tetap (dollar-cost averaging) membantu meratakan harga beli dari waktu ke waktu tanpa perlu menebak titik terendah pasar.'
+        'Global spot gold (XAU/USD) is currently trading near {XAUUSD} per troy ounce, or roughly {SPOTGR} per gram in USD terms. Over the last 24 hours, the price moved {chg:XAUUSD}.',
+        'Gold historically moves inversely to real yields and US dollar strength. Stronger expectations of rate cuts reduce the opportunity cost of holding non-yielding bullion, while hotter economic data can cap near-term upside.',
+        'For long-term savers, daily swings matter less than consistency. Regular fixed-amount accumulation (dollar-cost averaging) smooths entry prices over time without needing to time market bottoms.'
       ]
     },
     {
-      id: 'n2', cat: 'Emas', asset: 'ANTAM', h: 2.5, read: 4,
-      title: 'Emas Antam 24K Kini {ANTAM}/gram: Strategi Menabung Emas Bertahap untuk Pelajar',
-      summary: 'Dengan harga acuan {ANTAM} per gram, tabungan emas bisa dimulai dari nominal kecil. Kuncinya konsisten, bukan besar nominalnya.',
+      id: 'n2', cat: 'Gold', asset: 'ANTAM', h: 2.5, read: 4,
+      title: 'Antam 24K Gold at {ANTAM}/g: Steady Accumulation Strategy',
+      summary: 'At a reference rate of {ANTAM} per gram, building a 24K gold reserve works best with small, recurring contributions.',
       body: [
-        'Acuan harga Emas Antam 24K di ZashFlow saat ini berada di {ANTAM} per gram, dihitung dinamis dari harga spot dunia dan kurs USD/IDR terkini ({USDIDR}). Harga fisik Logam Mulia umumnya memiliki premi di atas harga spot karena biaya produksi, sertifikasi, dan distribusi.',
-        'Untuk pelajar, menabung emas tidak harus langsung satu gram. Banyak layanan tabungan emas resmi memungkinkan pembelian dalam pecahan gram. Menyisihkan sebagian kecil uang saku secara rutin — misalnya setiap minggu — bisa menjadi kebiasaan finansial yang sangat bernilai.',
-        'Perhatikan juga selisih harga jual dan beli kembali (buyback). Emas fisik lebih cocok sebagai simpanan nilai jangka menengah hingga panjang, bukan untuk jual-beli cepat. Gunakan kalkulator konversi di halaman Keuangan untuk melihat berapa gram yang setara dengan target tabunganmu.'
+        'The Antam 24K Gold reference price in ZashFlow stands at {ANTAM} per gram, calculated dynamically from global spot gold and the latest USD/IDR exchange rate ({USDIDR}). Physical bullion typically carries a spread above spot due to minting, certification, and distribution.',
+        'You do not need to purchase a full gram at once. Fractional gold savings allow gradual weekly or monthly deposits that steadily compound into tangible long-term reserves.',
+        'Always account for the buy-sell spread (buyback price). Physical gold works best as a medium- to long-term store of value rather than a short-term trading instrument. Use the Finance tab converter to plan your gram targets.'
       ]
     },
     {
-      id: 'n3', cat: 'Saham', asset: 'IHSG', h: 0.8, read: 3,
-      title: 'IHSG di Level {IHSG}: Pergerakan Saham Perbankan Besar Jadi Sorotan',
-      summary: 'Indeks Harga Saham Gabungan bergerak {chg:IHSG}. Saham perbankan utama seperti BBCA ({BBCA}) dan BBRI ({BBRI}) tetap jadi fokus utama.',
+      id: 'n3', cat: 'Stocks', asset: 'IHSG', h: 0.8, read: 3,
+      title: 'IHSG Trades at {IHSG} as Major Bank Stocks Lead Volume',
+      summary: 'The Jakarta Composite Index moved {chg:IHSG}. Large-cap banks including BBCA ({BBCA}), BBRI ({BBRI}), and BMRI ({BMRI}) remain in focus.',
       body: [
-        'Indeks Harga Saham Gabungan (IHSG) terpantau di level {IHSG}, bergerak {chg:IHSG} dibanding penutupan sebelumnya. Sektor perbankan dengan kapitalisasi pasar besar masih menjadi penggerak utama indeks.',
-        'Saham Bank Central Asia (BBCA) diperdagangkan di {BBCA} ({chg:BBCA}), sementara Bank Rakyat Indonesia (BBRI) berada di {BBRI} ({chg:BBRI}). Kinerja penyaluran kredit, kualitas aset, dan arah suku bunga acuan menjadi faktor yang paling diperhatikan investor untuk saham perbankan.',
-        'Arus dana investor asing dan pergerakan rupiah juga memengaruhi sentimen pasar saham domestik. Investor pemula disarankan memahami fundamental perusahaan dan tidak berinvestasi dengan dana kebutuhan sehari-hari.'
+        'Indonesia’s Jakarta Composite Index (IHSG) stands at {IHSG}, moving {chg:IHSG} from the prior close. Large-capitalization banking equities continue to anchor overall index direction.',
+        'Bank Central Asia (BBCA) trades at {BBCA} ({chg:BBCA}), Bank Rakyat Indonesia (BBRI) at {BBRI} ({chg:BBRI}), and Bank Mandiri (BMRI) at {BMRI} ({chg:BMRI}). Loan growth, asset quality, and benchmark interest rates remain the primary drivers for bank valuations.',
+        'Foreign fund flows and rupiah stability also shape domestic equity sentiment. Always evaluate company fundamentals and avoid investing funds needed for short-term living expenses.'
       ]
     },
     {
-      id: 'n4', cat: 'Saham', asset: 'TLKM', h: 4, read: 3,
-      title: 'TLKM di {TLKM}: Menimbang Narasi Digitalisasi dan Dividen',
-      summary: 'Telkom Indonesia bergerak {chg:TLKM}. Bisnis data center dan konektivitas digital menjadi tema utama yang dipantau pasar.',
+      id: 'n4', cat: 'Stocks', asset: 'TLKM', h: 4, read: 3,
+      title: 'TLKM at {TLKM}: Weighing Data Center Growth and Dividends',
+      summary: 'Telkom Indonesia moved {chg:TLKM}. Cloud infrastructure, fiber connectivity, and dividend consistency remain key themes.',
       body: [
-        'Saham Telkom Indonesia (TLKM) saat ini berada di {TLKM}, bergerak {chg:TLKM} dalam sesi terakhir. Sebagai emiten telekomunikasi terbesar di Indonesia, TLKM kerap dipandang sebagai saham defensif dengan riwayat pembagian dividen yang konsisten.',
-        'Pasar mencermati transformasi bisnis Telkom ke arah layanan digital, termasuk pusat data (data center), layanan cloud, dan infrastruktur serat optik. Pertumbuhan segmen ini dinilai penting untuk mengimbangi persaingan ketat di bisnis seluler.',
-        'Seperti saham lainnya, harga TLKM dipengaruhi kondisi pasar secara umum. Selalu pertimbangkan diversifikasi agar portofolio tidak bergantung pada satu emiten saja.'
+        'Telkom Indonesia (TLKM) trades at {TLKM}, moving {chg:TLKM} in the latest session. As Indonesia’s largest telecom operator, TLKM is often viewed as a defensive stock with a steady dividend history.',
+        'Investors continue tracking Telkom’s expansion into digital infrastructure, including data centers, enterprise cloud services, and fixed broadband, to offset fierce competition in mobile pricing.',
+        'Like any single equity, TLKM moves with broader market conditions. Maintain diversification rather than concentrating savings in one stock.'
       ]
     },
     {
-      id: 'n5', cat: 'Saham', asset: 'NVDA', h: 6, read: 3,
-      title: 'NVIDIA di {NVDA}: Permintaan Chip AI Masih Jadi Motor Utama',
-      summary: 'Saham NVIDIA bergerak {chg:NVDA}. Belanja pusat data untuk kecerdasan buatan tetap menjadi katalis terbesar.',
+      id: 'n5', cat: 'Stocks', asset: 'NVDA', h: 6, read: 3,
+      title: 'NVIDIA at {NVDA}: AI Data Center Demand Drives Sentiment',
+      summary: 'NVIDIA moved {chg:NVDA}. Cloud hyperscaler spending on AI compute remains the primary catalyst.',
       body: [
-        'Saham NVIDIA Corp. (NVDA) terpantau di {NVDA}, bergerak {chg:NVDA}. Perusahaan ini menjadi salah satu pemain kunci dalam rantai pasok kecerdasan buatan (AI) berkat dominasi GPU untuk pelatihan dan inferensi model AI.',
-        'Pelaku pasar memperhatikan rencana belanja modal perusahaan teknologi besar untuk pusat data, serta dinamika regulasi ekspor chip. Valuasi yang tinggi membuat saham ini sensitif terhadap perubahan ekspektasi pertumbuhan.',
-        'Bagi pengguna ZashFlow yang gemar vibe coding, tren AI juga relevan dari sisi keterampilan: memahami cara kerja model AI dan pemrograman menjadi aset jangka panjang yang nilainya tidak kalah penting dari portofolio investasi.'
+        'NVIDIA Corp. (NVDA) is trading at {NVDA}, moving {chg:NVDA}. The company remains central to the global AI supply chain through its leading GPUs for model training and inference.',
+        'Markets closely monitor hyperscaler capital expenditure guidance alongside semiconductor export regulations. Elevated growth expectations keep the stock sensitive to quarterly guidance.',
+        'For builders and developers, the AI wave is equally relevant as a skill investment: understanding modern software engineering and AI tooling compounds alongside financial savings.'
       ]
     },
     {
-      id: 'n6', cat: 'Kripto', asset: 'BTCUSD', h: 0.5, read: 3,
-      title: 'Bitcoin Diperdagangkan di {BTCUSD}, Volatilitas Tetap Tinggi',
-      summary: 'BTC bergerak {chg:BTCUSD} dalam 24 jam terakhir. Arus dana ETF dan arus modal global masih menjadi penentu arah.',
+      id: 'n6', cat: 'Crypto', asset: 'BTCUSD', h: 0.5, read: 3,
+      title: 'Bitcoin Trades at {BTCUSD} Amid Elevated Market Volatility',
+      summary: 'BTC moved {chg:BTCUSD} in the last 24 hours. Institutional ETF flows and global liquidity remain key drivers.',
       body: [
-        'Bitcoin (BTC/USD) saat ini diperdagangkan di {BTCUSD}, dengan pergerakan {chg:BTCUSD} dalam 24 jam terakhir berdasarkan data pasar Binance. Bitcoin dikenal sebagai aset dengan volatilitas tinggi — pergerakan harian beberapa persen adalah hal yang biasa.',
-        'Sentimen pasar kripto banyak dipengaruhi oleh arus dana produk investasi berbasis Bitcoin, kebijakan moneter global, dan perkembangan regulasi. Ketika arus modal global longgar, aset berisiko seperti kripto cenderung lebih diminati.',
-        'Penting diingat: aset kripto berisiko tinggi. Jangan pernah menempatkan dana yang tidak siap hilang, dan pahami bahwa harga bisa turun tajam dalam waktu singkat.'
+        'Bitcoin (BTC/USD) is currently trading at {BTCUSD}, moving {chg:BTCUSD} over the past 24 hours based on live Binance market data. Multi-percent intraday swings remain standard for digital assets.',
+        'Crypto sentiment closely tracks spot ETF inflows, global liquidity conditions, and regulatory developments. Looser financial conditions generally support risk assets.',
+        'Digital assets carry high volatility and downside risk. Only allocate capital you can afford to hold through sharp drawdowns.'
       ]
     },
     {
-      id: 'n7', cat: 'Kripto', asset: 'ETHUSD', h: 3, read: 3,
-      title: 'Ethereum {ETHUSD}: Aktivitas Jaringan dan Ekosistem Layer-2 Jadi Sorotan',
-      summary: 'ETH bergerak {chg:ETHUSD}. Pertumbuhan jaringan layer-2 dan aplikasi terdesentralisasi menjadi tema utama.',
+      id: 'n7', cat: 'Crypto', asset: 'ETHUSD', h: 3, read: 3,
+      title: 'Ethereum at {ETHUSD}: Layer-2 Activity and Smart Contracts',
+      summary: 'ETH moved {chg:ETHUSD}. Scaling networks and decentralized finance usage stay at the center of developer activity.',
       body: [
-        'Ethereum (ETH/USD) berada di {ETHUSD}, bergerak {chg:ETHUSD} dalam 24 jam terakhir. Sebagai platform kontrak pintar terbesar, Ethereum menjadi fondasi bagi banyak aplikasi keuangan terdesentralisasi (DeFi) dan token digital.',
-        'Jaringan layer-2 yang dibangun di atas Ethereum membantu menekan biaya transaksi dan meningkatkan kecepatan. Pasar memantau apakah peningkatan aktivitas ini berdampak pada permintaan ETH di jaringan utama.',
-        'Bagi pengembang, ekosistem Ethereum juga menawarkan peluang belajar pemrograman smart contract. Namun dari sisi investasi, ETH tetap tergolong aset berisiko tinggi.'
+        'Ethereum (ETH/USD) stands at {ETHUSD}, moving {chg:ETHUSD} over the past 24 hours. As the leading smart contract network, Ethereum underpins a large share of decentralized finance and tokenization.',
+        'Layer-2 rollups continue lowering transaction costs and boosting throughput. Market participants watch how scaling adoption translates into long-term demand for ETH.',
+        'While Ethereum offers a rich ecosystem for software developers, ETH remains a high-risk asset from a portfolio perspective.'
       ]
     },
     {
-      id: 'n8', cat: 'Makro', asset: 'USDIDR', h: 1.6, read: 3,
-      title: 'Rupiah di {USDIDR} per Dolar AS: Dampaknya ke Harga Emas Lokal',
-      summary: 'Kurs USD/IDR berada di {USDIDR}. Pelemahan rupiah biasanya membuat harga emas dalam rupiah ikut naik.',
+      id: 'n8', cat: 'Macro', asset: 'USDIDR', h: 1.6, read: 3,
+      title: 'Rupiah at {USDIDR} per USD: How FX Shapes Local Gold Prices',
+      summary: 'USD/IDR trades at {USDIDR}. A softer rupiah typically lifts local gold prices in IDR terms.',
       body: [
-        'Nilai tukar rupiah terhadap dolar AS berada di level {USDIDR}. Kurs ini menjadi salah satu komponen utama pembentuk harga emas di dalam negeri, karena harga emas dunia ditetapkan dalam dolar AS.',
-        'Rumus sederhananya: harga emas per gram dalam rupiah ≈ harga spot XAU/USD ÷ 31,1035 × kurs USD/IDR. Artinya, walau harga emas dunia stagnan, pelemahan rupiah tetap bisa membuat harga Emas Antam 24K ({ANTAM}/gr) naik.',
-        'Inilah salah satu alasan emas sering dipilih sebagai pelindung nilai (hedging) bagi penabung di Indonesia: ketika rupiah melemah, nilai emas dalam rupiah cenderung terjaga.'
+        'The Indonesian rupiah trades at {USDIDR} per US dollar. Because global bullion is priced in USD, the USD/IDR rate directly influences domestic gold pricing.',
+        'A simple formula links the two: local spot gold per gram ≈ XAU/USD ÷ 31.1035 × USD/IDR. Even when global spot gold stays flat, rupiah depreciation can push Antam 24K ({ANTAM}/g) higher.',
+        'This currency link explains why local savers frequently use gold as a natural hedge against exchange-rate swings.'
       ]
     },
     {
-      id: 'n9', cat: 'Makro', asset: 'EURUSD', h: 5, read: 2,
-      title: 'EUR/USD di {EURUSD}: Peta Kebijakan Bank Sentral Global',
-      summary: 'Pasangan EUR/USD bergerak {chg:EURUSD}. Perbedaan arah kebijakan bank sentral AS dan Eropa menjadi penggerak utama.',
+      id: 'n9', cat: 'Macro', asset: 'EURUSD', h: 5, read: 2,
+      title: 'EUR/USD at {EURUSD}: Diverging Central Bank Signals',
+      summary: 'EUR/USD moved {chg:EURUSD}. Rate expectations between the US Federal Reserve and ECB remain the main driver.',
       body: [
-        'Pasangan mata uang EUR/USD saat ini berada di {EURUSD}, bergerak {chg:EURUSD}. Sebagai pasangan forex paling aktif diperdagangkan di dunia, EUR/USD sering dijadikan indikator kekuatan dolar AS secara global.',
-        'Perbedaan suku bunga dan arah kebijakan antara bank sentral AS dan bank sentral Eropa menjadi faktor dominan. Dolar yang menguat secara global biasanya memberi tekanan pada mata uang negara berkembang, termasuk rupiah.',
-        'Memahami dinamika forex membantu menjelaskan mengapa harga emas, saham, dan kripto sering bergerak bersamaan mengikuti sentimen dolar AS.'
+        'The EUR/USD currency pair trades at {EURUSD}, moving {chg:EURUSD}. As the world’s most liquid FX pair, it serves as a broad gauge of US dollar momentum.',
+        'Interest rate differentials between the United States and the Eurozone dominate short-term direction. Broad US dollar strength often pressures emerging market currencies, including the rupiah.',
+        'Watching major FX pairs helps explain why gold, equities, and crypto frequently react together to macro data.'
       ]
     },
     {
-      id: 'n10', cat: 'Makro', asset: null, h: 8, read: 4,
-      title: 'Inflasi & Daya Beli: Kenapa Kebiasaan Menabung Sejak Muda Sangat Berharga',
-      summary: 'Inflasi perlahan menggerus nilai uang tunai. Kombinasi tabungan kas, emas, dan pencatatan arus kas adalah fondasi keuangan yang sehat.',
+      id: 'n10', cat: 'Macro', asset: null, h: 8, read: 4,
+      title: 'Inflation & Purchasing Power: Why Early Saving Habits Matter',
+      summary: 'Inflation steadily erodes idle cash. Combining expense tracking, cash reserves, and 24K gold builds lasting resilience.',
       body: [
-        'Inflasi berarti harga barang dan jasa naik dari waktu ke waktu, sehingga uang tunai dengan jumlah yang sama bisa membeli lebih sedikit di masa depan. Karena itu, menyimpan seluruh uang dalam bentuk tunai tanpa rencana kurang ideal untuk jangka panjang.',
-        'Langkah sederhana yang bisa dilakukan: catat setiap pemasukan dan pengeluaran, sisihkan tabungan di awal (bukan dari sisa), dan alokasikan sebagian ke aset pelindung nilai seperti emas. Aturan 50/30/20 — kebutuhan, keinginan, tabungan — bisa disesuaikan untuk uang saku pelajar.',
-        'Rasio tersimpan di Dashboard ZashFlow membantumu memantau seberapa besar pemasukan yang berhasil disimpan. Semakin tinggi rasionya, semakin kuat fondasi keuanganmu.'
+        'Inflation raises the cost of goods and services over time, reducing what an idle cash balance can purchase in the future. Holding cash without a clear plan quietly lowers real wealth.',
+        'A practical framework: track every inflow and outflow, set aside savings first rather than saving leftovers, and diversify part of your reserve into inflation-resistant assets like gold.',
+        'Use the Savings Rate metric on the ZashFlow Dashboard to monitor how much of your income you keep each month.'
       ]
     }
   ];
@@ -3191,9 +3177,9 @@
   const newsTime = (h) => {
     const d = new Date(nowDate().getTime() - h * 3600e3);
     const sameDay = jkt(d).day === jkt().day;
-    return `${sameDay ? 'Hari ini' : 'Kemarin'} · ${hmWIB(d)} WIB`;
+    return `${sameDay ? 'Today' : 'Yesterday'} · ${hmWIB(d)} WIB`;
   };
-  const CAT_ICON = { Emas: 'gold', Saham: 'trend', Kripto: 'coins', Makro: 'globe' };
+  const CAT_ICON = { Gold: 'gold', Stocks: 'trend', Crypto: 'coins', Macro: 'globe' };
 
   function newsCardHTML(n, i) {
     return `<article class="card news-card reveal" style="--i:${i}" data-news="${n.id}" tabindex="0" role="button" aria-label="${esc(fillNews(n.title))}">
@@ -3205,7 +3191,7 @@
       <div class="nc-body">
         <h4>${esc(fillNews(n.title))}</h4>
         <p>${esc(fillNews(n.summary))}</p>
-        <div class="nc-foot"><span>${newsTime(n.h)}</span><span>${n.read} mnt baca</span></div>
+        <div class="nc-foot"><span>${newsTime(n.h)}</span><span>${n.read} min read</span></div>
       </div>
     </article>`;
   }
@@ -3216,14 +3202,14 @@
     $('#newsFeatured').innerHTML = feat ? `<article class="card nf-card" data-news="${feat.id}" tabindex="0" role="button">
       <div class="nc-banner cat-${feat.cat}">
         <span class="nc-ico">${icon(CAT_ICON[feat.cat])}</span>
-        <span class="nc-cat">${icon('bolt')}Sorotan · ${feat.cat}</span>
+        <span class="nc-cat">${icon('bolt')}Featured · ${feat.cat}</span>
         ${feat.asset ? `<span class="asset-logo lg">${logo(feat.asset)}</span>` : ''}
       </div>
       <div class="nc-body">
         <span class="eyebrow">${newsTime(feat.h)}</span>
         <h4>${esc(fillNews(feat.title))}</h4>
         <p>${esc(fillNews(feat.summary))}</p>
-        <div class="nc-foot"><span>${feat.read} mnt baca</span><span class="btn btn-ghost btn-sm">Baca ${icon('arrow-right')}</span></div>
+        <div class="nc-foot"><span>${feat.read} min read</span><span class="btn btn-ghost btn-sm">Read ${icon('arrow-right')}</span></div>
       </div>
     </article>` : '';
     $('#newsGrid').innerHTML = rest.map((n, i) => newsCardHTML(n, i + 1)).join('');
@@ -3237,16 +3223,16 @@
         <span class="nc-ico">${icon(CAT_ICON[n.cat])}</span>
         <span class="nc-cat" style="align-self:flex-start">${icon(CAT_ICON[n.cat])}${n.cat}</span>
         <h3>${esc(fillNews(n.title))}</h3>
-        <div class="nm-meta"><span>${newsTime(n.h)}</span><span>·</span><span>${n.read} menit baca</span><span>·</span><span>Redaksi ZashFlow</span></div>
+        <div class="nm-meta"><span>${newsTime(n.h)}</span><span>·</span><span>${n.read} min read</span><span>·</span><span>ZashFlow Desk</span></div>
       </div>
       <div class="nm-content">
         ${a ? `<div class="nm-asset"><span class="asset-logo">${logo(a)}</span><div><b>${A[a].sym}</b><small>${A[a].name}</small></div><div style="flex:none;text-align:right"><strong>${fmtPrice(a)}</strong><br><span class="chg ${chgClass(change24(a))}">${fmtPct(change24(a))}</span></div></div>` : ''}
         ${n.body.map((p) => `<p>${esc(fillNews(p))}</p>`).join('')}
         <div class="nm-actions">
           <button class="btn btn-primary ripple read-all-btn" type="button">${icon('book-open')}<span>Read All News</span></button>
-          ${a ? `<button class="btn btn-ghost ripple" type="button" data-go="market" data-asset="${a}" data-close-modal>${icon('chart')}<span>Lihat Grafik ${A[a].sym}</span></button>` : ''}
+          ${a ? `<button class="btn btn-ghost ripple" type="button" data-go="market" data-asset="${a}" data-close-modal>${icon('chart')}<span>View ${A[a].sym} Chart</span></button>` : ''}
         </div>
-        <p class="nm-disclaimer">Harga dalam artikel diperbarui otomatis dari data pasar live ZashFlow. Konten bersifat edukasi, bukan ajakan membeli atau menjual aset.</p>
+        <p class="nm-disclaimer">Prices in this article update automatically from ZashFlow live market data. Educational content only, not financial advice.</p>
       </div>`;
     $('#newsModalBody').scrollTop = 0;
     openModal('newsModal');
@@ -3254,14 +3240,14 @@
 
   function openAllNews(focusId) {
     const list = NEWS.slice().sort((a, b) => a.h - b.h);
-    bind('editionDate', `${dateLong()} · ${list.length} artikel · harga live ${market.lastUpdate ? timeWIB(market.lastUpdate) + ' WIB' : ''}`);
+    bind('editionDate', `${dateLong()} · ${list.length} articles · live prices ${market.lastUpdate ? timeWIB(market.lastUpdate) + ' WIB' : ''}`);
     $('#allNewsToc').innerHTML = list.map((n, i) => `<button type="button" data-jump="an-${n.id}">${i + 1}. ${esc(fillNews(n.title).slice(0, 34))}…</button>`).join('');
     $('#allNewsBody').innerHTML = list.map((n) => `
       <article class="an-article" id="an-${n.id}">
-        <div class="an-top"><span class="an-cat cat-${n.cat}">${n.cat}</span><span class="an-time">${newsTime(n.h)} · ${n.read} mnt baca</span>${n.asset ? `<span class="chg ${chgClass(change24(n.asset))}">${A[n.asset].sym} ${fmtPct(change24(n.asset))}</span>` : ''}</div>
+        <div class="an-top"><span class="an-cat cat-${n.cat}">${n.cat}</span><span class="an-time">${newsTime(n.h)} · ${n.read} min read</span>${n.asset ? `<span class="chg ${chgClass(change24(n.asset))}">${A[n.asset].sym} ${fmtPct(change24(n.asset))}</span>` : ''}</div>
         <h4>${esc(fillNews(n.title))}</h4>
         ${n.body.map((p) => `<p>${esc(fillNews(p))}</p>`).join('')}
-      </article>`).join('') + '<p class="nm-disclaimer">Konten bersifat edukasi, bukan saran investasi. Harga diperbarui dari data pasar live.</p>';
+      </article>`).join('') + '<p class="nm-disclaimer">Educational content only, not financial advice. Prices update from live market feeds.</p>';
     closeModal('newsModal', true);
     openModal('allNewsModal');
     const body = $('#allNewsBody');
@@ -3343,7 +3329,7 @@
     const heroImg = $('#installModal .install-hero img');
     if (heroImg) heroImg.src = getInAppLogoSrc(isN ? 'niza' : 'zaki', state.theme);
     const heroTitle = $('#installModal .install-hero h3');
-    if (heroTitle) heroTitle.textContent = isN ? 'Pasang ZashFlow Niza' : 'Pasang ZashFlow';
+    if (heroTitle) heroTitle.textContent = isN ? 'Install ZashFlow Niza' : 'Install ZashFlow';
 
     const edWrap = $('#installEditions');
     if (edWrap) {
@@ -3355,10 +3341,10 @@
       btn.classList.toggle('btn-pink', isN);
       btn.classList.toggle('btn-blue-fixed', !isN);
       const sp = btn.querySelector('span');
-      if (sp) sp.textContent = isN ? 'Pasang Aplikasi Niza (Logo Pink)' : 'Pasang Aplikasi Zaki (Logo Biru)';
+      if (sp) sp.textContent = isN ? 'Install Niza Edition (Pink)' : 'Install Zaki Edition (Blue)';
     }
     const word = $('#installIconWord');
-    if (word) word.textContent = isN ? 'ikon pink ZashFlow' : 'ikon biru ZashFlow';
+    if (word) word.textContent = isN ? 'the pink ZashFlow icon' : 'the blue ZashFlow icon';
   }
 
   function openInstall(targetUser) {
@@ -3367,41 +3353,41 @@
     const isN = want === 'niza';
 
     const editions = `
-      <div class="install-editions" id="installEditions" data-edition="${want}" aria-label="Pilih versi logo aplikasi">
+      <div class="install-editions" id="installEditions" data-edition="${want}" aria-label="Select app edition">
         <span class="ie-pill" aria-hidden="true"></span>
         <button type="button" class="ie-card ${!isN ? 'active' : ''}" data-install-edition="zaki">
-          <img src="icon-blue-any.png?v=6" alt="Logo Biru" width="36" height="36">
-          <span><strong>Versi Zaki</strong><small>Logo Biru</small></span>
+          <img src="icon-blue-any.png?v=6" alt="Blue Icon" width="36" height="36">
+          <span><strong>Zaki Edition</strong><small>Blue Icon</small></span>
         </button>
         <button type="button" class="ie-card ${isN ? 'active' : ''}" data-install-edition="niza">
-          <img src="icon-pink-any.png?v=6" alt="Logo Pink" width="36" height="36">
-          <span><strong>Versi Niza</strong><small>Logo Pink</small></span>
+          <img src="icon-pink-any.png?v=6" alt="Pink Icon" width="36" height="36">
+          <span><strong>Niza Edition</strong><small>Pink Icon</small></span>
         </button>
       </div>`;
-    const feats = `<div class="install-feats"><div>${icon('bolt')}Super cepat</div><div>${icon('phone')}Layar penuh</div><div>${icon('globe')}2 Warna Tema</div></div>`;
-    const note = `<p class="ie-note">Setelah dipasang, tema warna di dalam aplikasi tetap bisa diganti <b>Biru ↔ Pink</b> kapan saja lewat menu ganti pengguna.</p>
+    const feats = `<div class="install-feats"><div>${icon('bolt')}Fast Launch</div><div>${icon('phone')}Full Screen</div><div>${icon('globe')}Dual Themes</div></div>`;
+    const note = `<p class="ie-note">You can switch between <b>Blue</b> and <b>Pink</b> profiles anytime from the profile switcher.</p>
       <div class="install-share-row">
-        <button class="btn btn-glass btn-sm ripple" type="button" id="copyNizaLink">${icon('share')}<span>Salin Link Download Niza (Pink)</span></button>
+        <button class="btn btn-glass btn-sm ripple" type="button" id="copyNizaLink">${icon('share')}<span>Copy Niza Edition Link</span></button>
       </div>`;
-    const iconWord = `<b id="installIconWord">${isN ? 'ikon pink ZashFlow' : 'ikon biru ZashFlow'}</b>`;
+    const iconWord = `<b id="installIconWord">${isN ? 'the pink ZashFlow icon' : 'the blue ZashFlow icon'}</b>`;
     let body;
     if (isStandalone()) {
-      body = `<div class="install-ok">${icon('check')}ZashFlow sudah terpasang dan berjalan sebagai aplikasi.</div>${feats}${note}`;
+      body = `<div class="install-ok">${icon('check')}ZashFlow is installed and running in app mode.</div>${feats}${note}`;
     } else if (deferredPrompt) {
       const btnCls = isN ? 'btn-pink' : 'btn-blue-fixed';
-      const btnTxt = isN ? 'Pasang Aplikasi Niza (Logo Pink)' : 'Pasang Aplikasi Zaki (Logo Biru)';
+      const btnTxt = isN ? 'Install Niza Edition (Pink)' : 'Install Zaki Edition (Blue)';
       body = `${editions}${feats}<button class="btn ${btnCls} btn-block btn-lg ripple" type="button" id="installNow">${icon('download')}<span>${btnTxt}</span></button>${note}`;
     } else if (isIOS()) {
       body = `${editions}<div class="steps">
-        <div class="step"><span class="step-n">1</span><span>Buka halaman ini di <b>Safari</b>, lalu ketuk tombol <b>Bagikan</b> ${icon('share')}</span></div>
-        <div class="step"><span class="step-n">2</span><span>Gulir ke bawah dan pilih <b>Tambah ke Layar Utama</b> ${icon('plus')}</span></div>
-        <div class="step"><span class="step-n">3</span><span>Ketuk <b>Tambah</b> — ${iconWord} langsung muncul di layar utama iPhone.</span></div>
+        <div class="step"><span class="step-n">1</span><span>Open this page in <b>Safari</b> and tap <b>Share</b> ${icon('share')}</span></div>
+        <div class="step"><span class="step-n">2</span><span>Scroll down and choose <b>Add to Home Screen</b> ${icon('plus')}</span></div>
+        <div class="step"><span class="step-n">3</span><span>Tap <b>Add</b> — ${iconWord} appears on your home screen.</span></div>
       </div>${feats}${note}`;
     } else {
       body = `${editions}<div class="steps">
-        <div class="step"><span class="step-n">1</span><span>Buka menu browser (<b>⋮</b>) di Chrome / Edge.</span></div>
-        <div class="step"><span class="step-n">2</span><span>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</span></div>
-        <div class="step"><span class="step-n">3</span><span>Konfirmasi <b>Instal</b> — ${iconWord} langsung muncul di layar utama.</span></div>
+        <div class="step"><span class="step-n">1</span><span>Open the browser menu (<b>⋮</b>) in Chrome or Edge.</span></div>
+        <div class="step"><span class="step-n">2</span><span>Select <b>Install app</b> or <b>Add to Home screen</b>.</span></div>
+        <div class="step"><span class="step-n">3</span><span>Confirm <b>Install</b> — ${iconWord} appears on your home screen.</span></div>
       </div>${feats}${note}`;
     }
     $('#installBody').innerHTML = body;
@@ -3435,12 +3421,12 @@
         const link = new URL('./niza.html', location.href).href;
         try {
           await navigator.clipboard.writeText(link);
-          toast('Link download Niza (logo pink) disalin! Kirim ke HP Niza.', { type: 'success' });
+          toast('Niza Edition link copied.', { type: 'success' });
         } catch {
           const ta = document.createElement('textarea');
           ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
           document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); toast('Link download Niza (logo pink) disalin!', { type: 'success' }); }
+          try { document.execCommand('copy'); toast('Niza Edition link copied.', { type: 'success' }); }
           catch { toast(link, { type: 'info', timeout: 6000 }); }
           ta.remove();
         }
@@ -3451,7 +3437,7 @@
       try {
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') {
-          toast('Memasang ZashFlow…', { type: 'success' });
+          toast('Installing ZashFlow…', { type: 'success' });
           if (getNotifPerm() === 'default' && typeof Notification?.requestPermission === 'function') {
             try { await Notification.requestPermission(); renderLesReminderCard(); } catch { /* noop */ }
           }
@@ -3463,7 +3449,7 @@
   }
 
   /* =========================================================
-     PENGATURAN & MULTI-USER (ZAKI / NIZA)
+     SETTINGS & MULTI-USER PROFILES (ZAKI / NIZA)
      ========================================================= */
   const makeBrandSvg = (pink, fullBleed = false) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">' +
@@ -3536,20 +3522,20 @@
     const pngAny = isNiza ? 'icon-pink-any.png?v=6' : 'icon-blue-any.png?v=6';
     const pngApple = isNiza ? 'icon-pink.png?v=6' : 'icon-blue.png?v=6';
 
-    // 1) Semua logo brand di dalam halaman (adaptif Putih saat Terang, Gelap saat Gelap)
+    // 1) In-app brand logos (adaptive for Light and Dark modes)
     $$('img[data-brand-logo]').forEach((img) => {
       if (img.getAttribute('src') !== inAppLogo) img.setAttribute('src', inAppLogo);
     });
 
-    // 2) Favicon tab browser (di atas domain) & apple-touch-icon (HTTP PNG asli untuk iPhone 16)
+    // 2) Browser tab favicon & Apple touch icon
     applyFaviconLinks(svgSrc, pngAny);
     const apple = $('#appAppleIcon');
     if (apple) apple.href = pngApple;
 
-    // 3) Manifest PWA HTTPS asli (bukan blob) agar Android WebAPK & Chrome selalu memasang ikon pink/biru dengan benar
+    // 3) Static web manifest URL
     const manEl = $('#appManifest');
     if (manEl) {
-      const targetMan = isNiza ? 'manifest-niza.json?v=7' : 'manifest.json?v=7';
+      const targetMan = isNiza ? 'manifest-niza.json?v=8' : 'manifest.json?v=8';
       if (manEl.getAttribute('href') !== targetMan) manEl.setAttribute('href', targetMan);
     }
   }
@@ -3578,9 +3564,9 @@
   }
   function viewMeta(v) {
     const n = USERS[state.user].name;
-    if (v === 'dashboard') return { title: `Dashboard ${n}`, sub: `Ringkasan kekayaan, jadwal & pasar ${n}` };
-    if (v === 'finance') return { title: 'Keuangan & Tabungan Emas', sub: `Arus kas pribadi & tabungan emas 24K ${n}` };
-    if (v === 'schedule') return { title: `Jadwal Harian ${n}`, sub: state.user === 'zaki' ? 'Pelajaran, PPA, les & rutinitas vibe coding' : 'Pelajaran, PPA & jadwal les Niza' };
+    if (v === 'dashboard') return { title: `${n} Dashboard`, sub: `Wealth summary, schedule & live markets for ${n}` };
+    if (v === 'finance') return { title: 'Finance & Gold Savings', sub: `Personal cashflow & 24K gold savings for ${n}` };
+    if (v === 'schedule') return { title: `${n} Schedule`, sub: state.user === 'zaki' ? 'Subjects, PPA, tutoring & vibe coding routine' : 'Subjects, PPA & tutoring schedule for Niza' };
     return VIEWS[v] || VIEWS.dashboard;
   }
   function applyProfile() {
@@ -3591,12 +3577,12 @@
     updateBrandIcons();
     syncThemeToNative();
     bind('userName', u.name);
-    bind('greeting', `Halo, ${u.name}`);
+    bind('greeting', `Hello, ${u.name}`);
     bind('avatarInitial', u.initial);
-    bind('syncLabel', `Sync Profil ${u.name}`);
-    bind('kasTitle', `Kas Pribadi ${u.name}`);
-    bind('goldTitle', `Tabungan Emas ${u.name}`);
-    bind('txSub', `Pemasukan atau pengeluaran ${u.name}`);
+    bind('syncLabel', `Sync ${u.name} Profile`);
+    bind('kasTitle', `${u.name} Personal Cash`);
+    bind('goldTitle', `${u.name} Gold Savings`);
+    bind('txSub', `${u.name} income or expense`);
     bind('themeDesc', u.themeDesc);
     $$('.sb-user-seg [data-quick-user]').forEach((b) => {
       const act = b.dataset.quickUser === u.id;
@@ -3632,7 +3618,7 @@
     checkLesReminders();
     scheduleSWStateSync();
     autoEnableBackgroundPush();
-    if (!silent) toast(`Beralih ke pengguna ${USERS[id].name}`, { type: 'success' });
+    if (!silent) toast(`Switched to ${USERS[id].name}.`, { type: 'success' });
   }
   let userPop = null;
   function closeUserPop() {
@@ -3650,7 +3636,7 @@
     const menu = document.createElement('div');
     menu.className = 'lg-dd-menu user-pop';
     menu.setAttribute('role', 'menu');
-    menu.innerHTML = `<div class="user-pop-head">Ganti Pengguna</div>`
+    menu.innerHTML = `<div class="user-pop-head">Switch Profile</div>`
       + Object.values(USERS).map((u) => `
         <button type="button" class="lg-dd-opt ${u.id === state.user ? 'sel' : ''}" role="menuitemradio" aria-checked="${u.id === state.user}" data-pop-user="${u.id}">
           <span class="uc-av uc-${u.id}">${u.initial}</span>
@@ -3658,7 +3644,7 @@
           ${icon('check')}
         </button>`).join('')
       + `<div class="user-pop-sep"></div>
-        <button type="button" class="lg-dd-opt user-pop-set" data-pop-settings>${icon('settings')}<span>Pengaturan</span></button>`;
+        <button type="button" class="lg-dd-opt user-pop-set" data-pop-settings>${icon('settings')}<span>Settings</span></button>`;
     document.body.appendChild(menu);
 
     const r = btn.getBoundingClientRect();
@@ -3726,10 +3712,10 @@
     };
     const jsonText = JSON.stringify(payload, null, 2);
     const filename = `zashflow-backup-${state.user}-${todayISO()}.json`;
-    if (isNativeAndroid() && typeof window.ZashFlowNative.saveBackupFile === 'function') {
+    if (isNativeAndroid() && typeof window.ZashFlowNative?.saveBackupFile === 'function') {
       try {
         window.ZashFlowNative.saveBackupFile(filename, jsonText);
-        toast(`Pilih lokasi untuk menyimpan backup ${USERS[state.user].name}.`, { type: 'success' });
+        toast(`Choose a location to save ${USERS[state.user].name}'s backup.`, { type: 'success' });
         return;
       } catch { /* fallback below */ }
     }
@@ -3742,7 +3728,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast(`Backup data ${USERS[state.user].name} berhasil diunduh.`, { type: 'success' });
+    toast(`${USERS[state.user].name}'s backup downloaded.`, { type: 'success' });
   }
 
   function applyImportedBackup(j) {
@@ -3792,11 +3778,11 @@
     $('#setGlassPills')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-set-glass]'); if (!b) return;
       applyGlass(b.dataset.setGlass);
-      toast(`Mode kaca: ${b.textContent}`, { type: 'success' });
+      toast(`Glass mode: ${b.textContent}`, { type: 'success' });
     });
     $('#setMotionToggle')?.addEventListener('click', () => {
       applyMotion(!state.motion);
-      toast(state.motion ? 'Efek gerak halus aktif.' : 'Mode hemat baterai aktif.', { type: 'info' });
+      toast(state.motion ? 'Smooth motion enabled.' : 'Reduced motion enabled.', { type: 'info' });
     });
     $('#setProfileForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3804,20 +3790,20 @@
       state.goldGoal = goal;
       store.set(uKey('goldGoal'), goal);
       renderFinance({ silentChart: true });
-      toast(`Target tabungan emas ${USERS[state.user].name} tersimpan.`, { type: 'success' });
+      toast(`${USERS[state.user].name}'s gold savings target saved.`, { type: 'success' });
     });
     $('#setLiveToggle')?.addEventListener('click', () => {
       state.live = !state.live; store.set('live', state.live);
       if (state.live) state.countdown = state.interval;
       renderLiveLabels(); renderCountdown(); syncSettingsUI();
-      toast(state.live ? 'Auto-refresh pasar aktif.' : 'Auto-refresh pasar dijeda.', { type: state.live ? 'success' : 'info' });
+      toast(state.live ? 'Live market auto-refresh enabled.' : 'Live market auto-refresh paused.', { type: state.live ? 'success' : 'info' });
     });
     $('#setInterval')?.addEventListener('change', (e) => {
       state.interval = Number(e.target.value) || 60; store.set('interval', state.interval);
       state.countdown = state.interval;
       const li = $('#liveInterval'); if (li) { li.value = String(state.interval); syncGlassSelect(li); }
       renderCountdown(); syncSettingsUI();
-      toast(`Interval auto-refresh: ${e.target.selectedOptions[0].text}`, { type: 'success' });
+      toast(`Auto-refresh interval: ${e.target.selectedOptions[0].text}`, { type: 'success' });
     });
     $('#setClearMarket')?.addEventListener('click', () => {
       store.del('market'); store.del('antamAnchor');
@@ -3828,28 +3814,28 @@
     $('#setImportBtn')?.addEventListener('click', () => $('#setImportFile')?.click());
     $('#setImportFile')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
-      if (f.size > 1024 * 1024) { toast('Ukuran file backup melebihi batas 1 MB.', { type: 'error' }); return; }
+      if (f.size > 1024 * 1024) { toast('Backup file exceeds the 1 MB limit.', { type: 'error' }); return; }
       try {
         const j = JSON.parse(await f.text());
         const targetProfile = (j && (j.profileId || j.user)) || null;
         if (targetProfile && hasOwn(USERS, targetProfile) && targetProfile !== state.user) {
-          if (!confirm(`File backup ini milik profil ${USERS[targetProfile].name}. Pindahkan ke profil ${USERS[targetProfile].name} sebelum memulihkan?`)) return;
+          if (!confirm(`This backup belongs to ${USERS[targetProfile].name}. Switch to ${USERS[targetProfile].name} before restoring?`)) return;
           switchUser(targetProfile, { silent: true });
         }
         if (!applyImportedBackup(j)) throw new Error('empty');
         applyProfile(); renderFinance(); renderSchedule(); checkLesReminders(); syncSettingsUI();
         scheduleSWStateSync();
-        toast(`Backup data ${USERS[state.user].name} berhasil dipulihkan!`, { type: 'success' });
-      } catch { toast('File backup JSON tidak valid.', { type: 'error' }); }
+        toast(`${USERS[state.user].name}'s backup restored.`, { type: 'success' });
+      } catch { toast('Invalid JSON backup file.', { type: 'error' }); }
     });
     $('#setResetFinance')?.addEventListener('click', () => $('#resetProfile')?.click());
     $('#setResetSchedule')?.addEventListener('click', () => {
       const u = USERS[state.user];
-      if (!confirm(`Kembalikan jadwal 7 hari ke bawaan ${u.name}?`)) return;
+      if (!confirm(`Restore default 7-day schedule for ${u.name}?`)) return;
       const prev = state.schedule;
       state.schedule = defaultSchedule(state.user); store.set(uKey('schedule'), state.schedule); renderSchedule();
-      toast(`Jadwal harian ${u.name} dikembalikan ke awal.`, {
-        type: 'success', action: 'Urungkan', timeout: 6000,
+      toast(`${u.name}'s default schedule restored.`, {
+        type: 'success', action: 'Undo', timeout: 6000,
         onAction: () => { state.schedule = prev; store.set(uKey('schedule'), prev); renderSchedule(); }
       });
     });
@@ -3965,7 +3951,7 @@
   }
 
   /* =========================================================
-     NAVIGASI, SIDEBAR, DOCK
+     NAVIGATION, SIDEBAR, DOCK
      ========================================================= */
   function placeSbPill() {
     const pill = $('#sbPill'); const item = $(`.sb-item[data-view="${state.view}"]`);
@@ -4013,7 +3999,7 @@
     document.title = 'ZashFlow';
     if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
 
-    // Akordeon sidebar: buka sub-menu dari halaman aktif
+    // Sidebar accordion: expand active view sub-menu
     if (!state.collapsed) $$('.sb-group').forEach((g) => g.classList.toggle('open', g.classList.contains('has-sub') && !!g.querySelector(`.sb-item[data-view="${view}"]`)));
     syncPills();
 
@@ -4055,7 +4041,7 @@
   }
 
   /* =========================================================
-     TEMA & PERANGKAT
+     THEME & DEVICE
      ========================================================= */
   function applyTheme(t, persist = true) {
     state.theme = t;
@@ -4065,7 +4051,7 @@
     updateBrandIcons();
     syncThemeToNative();
     $$('.theme-btn use').forEach((u) => u.setAttribute('href', t === 'dark' ? '#i-sun' : '#i-moon'));
-    $$('.theme-btn').forEach((b) => b.setAttribute('title', t === 'dark' ? 'Mode Terang' : 'Mode Gelap'));
+    $$('.theme-btn').forEach((b) => b.setAttribute('title', t === 'dark' ? 'Light Mode' : 'Dark Mode'));
     syncSettingsUI();
   }
 
@@ -4098,10 +4084,10 @@
   }, 140);
 
   /* =========================================================
-     EVENTS GLOBAL
+     GLOBAL EVENTS
      ========================================================= */
   function initGlobalEvents() {
-    // Navigasi delegasi
+    // Delegated navigation
     document.addEventListener('click', (e) => {
       const t = e.target;
       const sbItem = t.closest('.sb-item');
@@ -4163,7 +4149,7 @@
       await Promise.all([syncClock(), refreshMarket(), sleep(700)]);
       b.classList.remove('spinning');
       const f = calc();
-      toast(`Profil ${USERS[state.user].name} & waktu WIB tersinkron • Total ${fmtRp(f.total)}`, { type: 'success' });
+      toast(`${USERS[state.user].name}'s profile & WIB clock synced · Total ${fmtRp(f.total)}`, { type: 'success' });
     });
 
     $('#wlFilters')?.addEventListener('click', (e) => {
@@ -4184,7 +4170,7 @@
       state.live = !state.live; store.set('live', state.live);
       if (state.live) state.countdown = state.interval;
       renderLiveLabels(); renderCountdown(); syncSettingsUI();
-      toast(state.live ? `Auto-refresh aktif • setiap ${$('#liveInterval').selectedOptions[0].text}` : 'Auto-refresh dijeda', { type: state.live ? 'success' : 'info' });
+      toast(state.live ? `Auto-refresh active · every ${$('#liveInterval').selectedOptions[0].text}` : 'Auto-refresh paused.', { type: state.live ? 'success' : 'info' });
     });
     $('#liveInterval').value = String(state.interval);
     $('#liveInterval').addEventListener('change', (e) => {
@@ -4202,7 +4188,7 @@
       el.appendChild(w); setTimeout(() => w.remove(), 700);
     }, { passive: true });
 
-    // Bias cahaya kursor (desktop, rAF-throttled khusus sidebar agar super halus)
+    // Cursor specular sheen (desktop sidebar, rAF-throttled)
     let sheenRaf = 0;
     $('#sidebar')?.addEventListener('pointermove', (e) => {
       if (state.isMobile || e.pointerType !== 'mouse' || sheenRaf) return;
@@ -4219,8 +4205,8 @@
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
     window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== state.view) go(v); });
-    window.addEventListener('online', () => { market.online = true; toast('Kembali online — menyinkronkan waktu & harga…', { type: 'success' }); syncClock(); refreshMarket(); checkLesReminders(); });
-    window.addEventListener('offline', () => { market.online = false; renderLiveLabels(); toast('Offline — data tetap tersedia dari cache.', { type: 'warn' }); });
+    window.addEventListener('online', () => { market.online = true; toast('Back online — syncing time and prices…', { type: 'success' }); syncClock(); refreshMarket(); checkLesReminders(); });
+    window.addEventListener('offline', () => { market.online = false; renderLiveLabels(); toast('Offline — showing cached data.', { type: 'warn' }); });
     window.addEventListener('focus', () => {
       renderLiveClock();
       syncTodayRollover();
@@ -4246,12 +4232,12 @@
       if (state.view === 'schedule') requestAnimationFrame(() => centerActiveDayTab(false));
     });
 
-    // Sinkronisasi pergantian hari & jam server berkala
+    // Periodic day rollover & server clock sync
     setInterval(syncTodayRollover, 30e3);
     setInterval(syncClock, 10 * 60e3);
   }
 
-  /* ---------- Live timer (terkunci ke batas detik :00) ---------- */
+  /* ---------- Live timer (locked to :00 second boundary) ---------- */
   function startTicker() {
     const step = () => {
       const now = nowDate();
@@ -4389,7 +4375,7 @@
       })
     });
     if (!res.ok) {
-      if (!silent) throw new Error(`Server membalas HTTP ${res.status}`);
+      if (!silent) throw new Error(`Server returned HTTP ${res.status}`);
       return false;
     }
     if (subObj?.endpoint) store.set('lastPushEndpoint', subObj.endpoint);
@@ -4467,7 +4453,7 @@
       if (pushServerUrl && !skipPushServer && state.lesRemind && getNotifPerm() === 'granted') {
         autoEnableBackgroundPush().catch(() => {});
       }
-    } catch { /* Sinkronisasi SW opsional */ }
+    } catch { /* SW sync is optional */ }
   }
   function scheduleSWStateSync() {
     clearTimeout(swSyncTimer);
@@ -4514,22 +4500,22 @@
           if ('periodicSync' in reg && reg.periodicSync?.register) {
             reg.periodicSync.register('zashflow-schedule-check', { minInterval: 5 * 60 * 1000 }).catch(() => {});
           }
-        } catch { /* periodicSync opsional */ }
-      }).catch(() => { /* SW opsional */ });
+        } catch { /* periodicSync optional */ }
+      }).catch(() => { /* SW optional */ });
     };
     doRegister();
   }
 
   /* =========================================================
-     INIT
+     NOTIFICATION SETUP & DIAGNOSTICS + INIT
      ========================================================= */
   let floatTest5sTimer = 0;
   async function triggerFiveSecondFloatingTest() {
     unlockLesAudio();
     const m = notifMgr();
     const uName = USERS[state.user].name;
-    const title = 'Tes Notifikasi Melayang · ZashFlow';
-    const body = `Halo ${uName}! Pop-up melayang ZashFlow berhasil aktif di perangkat ini.`;
+    const title = 'ZashFlow';
+    const body = 'Floating notifications are active.';
 
     if (m && typeof m.scheduleFiveSecondFloatingTest === 'function') {
       const res = await m.scheduleFiveSecondFloatingTest({
@@ -4541,7 +4527,7 @@
         apiBaseUrl: getPushServerUrl()
       });
       if (!res?.ok) {
-        toast('Izinkan notifikasi terlebih dahulu agar tes pop-up melayang bisa berjalan.', { type: 'warn', timeout: 4800 });
+        toast('Allow notifications first to test floating alerts.', { type: 'warn', timeout: 4800 });
         refreshNotifSetupUI();
         return;
       }
@@ -4551,7 +4537,7 @@
           renderLesReminderCard();
         }
         if (getNotifPerm() !== 'granted') {
-          toast('Izinkan notifikasi browser terlebih dahulu untuk menguji pop-up melayang.', { type: 'warn', timeout: 4800 });
+          toast('Allow browser notifications first to run the test alert.', { type: 'warn', timeout: 4800 });
           refreshNotifSetupUI();
           return;
         }
@@ -4575,7 +4561,7 @@
       }, 5000);
     }
 
-    toast('Tutup atau minimize aplikasi sekarang untuk cek pop-up melayang (muncul dalam 5 detik)…', { type: 'success', timeout: 5200 });
+    toast('Minimize or lock your phone now.', { type: 'success', timeout: 5200 });
   }
 
   async function refreshNotifSetupUI(preloaded = null) {
@@ -4598,48 +4584,54 @@
 
     const setBadge = $('#setNotifStatusBadge');
     if (setBadge) {
-      setBadge.textContent = isAllReady ? 'Siap Melayang' : 'Perlu Pengaturan';
+      setBadge.textContent = isAllReady ? 'Active' : 'Action Needed';
       setBadge.className = `badge ${isAllReady ? 'badge-green' : 'badge-amber'}`;
     }
     const setSum = $('#setNotifSummary');
     if (setSum) {
       if (isAllReady) {
         setSum.textContent = r.isNative
-          ? 'Notifikasi native prioritas tinggi aktif dan siap melayang di layar.'
-          : 'Notifikasi Web Push browser aktif (fallback desktop).';
+          ? 'High-priority floating alerts and background delivery are active.'
+          : 'Browser notifications are active (web fallback).';
       } else if (!isGranted) {
-        setSum.textContent = 'Izin notifikasi belum aktif — ketuk Buka Setup untuk mengaktifkan.';
+        setSum.textContent = 'Notifications are not allowed yet — open Notification Setup.';
       } else {
-        setSum.textContent = 'Aktifkan Notifikasi Mengambang & matikan pembatasan baterai di pengaturan HP.';
+        setSum.textContent = 'Enable Floating notifications and unrestricted battery delivery.';
       }
     }
 
     const permEl = $('#nsPermBadge');
     if (permEl) {
-      permEl.textContent = isGranted ? 'Aktif' : (r.permissionStatus === 'denied' ? 'Diblokir' : 'Belum Diizinkan');
+      permEl.textContent = isGranted ? 'Active' : 'Action Needed';
       permEl.className = `ns-pill ${isGranted ? 'ok' : (r.permissionStatus === 'denied' ? 'err' : 'warn')}`;
     }
     const chanEl = $('#nsChanBadge');
     if (chanEl) {
-      chanEl.textContent = isHighChan ? 'Prioritas Tinggi (ON)' : 'Perlu Diaktifkan';
+      chanEl.textContent = isHighChan ? 'High Priority' : 'Check Settings';
       chanEl.className = `ns-pill ${isHighChan ? 'ok' : 'warn'}`;
     }
     const battRow = $('#nsBatteryRow');
     const battEl = $('#nsBattBadge');
     if (battRow) battRow.hidden = r.platform !== 'android';
     if (battEl) {
-      battEl.textContent = isBattOk ? 'Tanpa Pembatasan' : 'Dibatasi Sistem';
+      battEl.textContent = isBattOk ? 'Unrestricted' : 'Battery Restricted';
       battEl.className = `ns-pill ${isBattOk ? 'ok' : 'warn'}`;
     }
 
     const ctaWrap = $('#nsPermCtaWrap');
-    if (ctaWrap) ctaWrap.hidden = isGranted;
+    if (ctaWrap) ctaWrap.hidden = isGranted || (r.platform !== 'android' && r.platform !== 'ios');
     const andBox = $('#nsAndroidBox');
     const iosBox = $('#nsIosBox');
     const webBox = $('#nsWebBox');
     if (andBox) andBox.hidden = r.platform !== 'android';
     if (iosBox) iosBox.hidden = r.platform !== 'ios';
     if (webBox) webBox.hidden = r.platform === 'android' || r.platform === 'ios';
+
+    const webLbl = $('#nsWebToggleLabel');
+    if (webLbl) {
+      if (!isGranted) webLbl.textContent = 'Enable Browser Notifications';
+      else webLbl.textContent = state.lesRemind ? 'Pause Browser Notifications' : 'Resume Browser Notifications';
+    }
 
     renderLesReminderCard();
     return r;
@@ -4659,19 +4651,55 @@
       await requestLesNotifPermission();
       await refreshNotifSetupUI();
     });
+    $('#nsWebToggleBtn')?.addEventListener('click', async () => {
+      if (getNotifPerm() !== 'granted') {
+        await requestLesNotifPermission();
+      } else {
+        state.lesRemind = !state.lesRemind;
+        store.set(uKey('lesRemind'), state.lesRemind);
+        if (!state.lesRemind) {
+          stopLesChime();
+          stopReminderWorker();
+        } else {
+          checkLesReminders();
+          autoEnableBackgroundPush();
+        }
+        scheduleSWStateSync();
+        renderSchedule();
+        toast(state.lesRemind ? 'Browser notifications enabled.' : 'Browser notifications paused.', { type: state.lesRemind ? 'success' : 'info' });
+      }
+      await refreshNotifSetupUI();
+    });
     $('#nsOpenFloatBtn')?.addEventListener('click', async () => {
       const m = notifMgr();
-      if (m) await m.openFloatingNotificationSettings();
-      toast('Aktifkan "Notifikasi Mengambang / Floating Notifications" lalu kembali ke ZashFlow.', { type: 'info', timeout: 5200 });
+      if (m) {
+        const res = await m.openFloatingNotificationSettings();
+        if (res && res.opened === false && res.error) {
+          toast('Unable to open system notification settings.', { type: 'warn' });
+          return;
+        }
+      }
+      toast('Enable Floating notifications (or Pop on screen) and sound.', { type: 'info', timeout: 5200 });
     });
     $('#nsOpenBatteryBtn')?.addEventListener('click', async () => {
       const m = notifMgr();
-      if (m) await m.openBatteryOptimizationSettings();
-      toast('Pilih "Tanpa Pembatasan / Unrestricted" agar pengingat jadwal tepat waktu.', { type: 'info', timeout: 5200 });
+      if (m) {
+        const res = await m.openBatteryOptimizationSettings();
+        if (res && res.opened === false && res.error) {
+          toast('Unable to open battery optimization settings.', { type: 'warn' });
+          return;
+        }
+      }
+      toast('Select Unrestricted for on-time delivery while locked.', { type: 'info', timeout: 5200 });
     });
     $('#nsOpenIosSettingsBtn')?.addEventListener('click', async () => {
       const m = notifMgr();
-      if (m) await m.openFloatingNotificationSettings();
+      if (m) {
+        const res = await m.openFloatingNotificationSettings();
+        if (res && res.opened === false && res.error) {
+          toast('Unable to open iOS Settings.', { type: 'warn' });
+        }
+      }
     });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) refreshNotifSetupUI();

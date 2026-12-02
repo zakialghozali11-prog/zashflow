@@ -1,31 +1,28 @@
-# ZashFlow Push Worker (Cloudflare Workers Free Tier)
+# ZashFlow Push Worker (Cloudflare Workers)
 
-Zero-dependency Cloudflare Worker that sends Web Push notifications (`RFC 8291` + `RFC 8292`) for scheduled **Les** sessions even when Chrome or your phone browser/PWA is completely closed.
+Zero-dependency Cloudflare Worker supporting:
+1. **Native Mobile FCM HTTP v1** (`POST /api/devices/register`, `POST /api/notifications/send`, `POST /api/notifications/test`) using Google Service Account OAuth2 JWT (`RS256`) with high-priority Android (`zashflow_floating_alerts`) and APNs (`time-sensitive`, `apns-priority: 10`) payloads.
+2. **Desktop Web Push Fallback** (`RFC 8291` + `RFC 8292`) for desktop browsers when `Capacitor.isNativePlatform() === false`.
 
 `PPA` sessions are excluded automatically.
 
-## Setup (5 minutes, Free)
+## Setup
 
-1. Install Wrangler CLI once (or use `npx wrangler`):
+1. Set up KV namespace ID in `wrangler.jsonc`.
+2. For Native Mobile FCM HTTP v1, configure secrets:
    ```bash
-   cd push-worker
-   npx wrangler login
+   npx wrangler secret put FIREBASE_PROJECT_ID
+   npx wrangler secret put FIREBASE_CLIENT_EMAIL
+   npx wrangler secret put FIREBASE_PRIVATE_KEY
    ```
-2. Create the KV store and paste its `id` into `wrangler.jsonc`:
-   ```bash
-   npx wrangler kv namespace create ZASHFLOW_PUSH_KV
-   ```
-3. Generate VAPID keys (zero dependencies, built-in Node crypto):
+3. For Desktop Web Push fallback, generate and configure VAPID secrets:
    ```bash
    node generate-vapid.mjs
-   ```
-4. Upload secrets to Cloudflare:
-   ```bash
    npx wrangler secret put VAPID_PUBLIC_KEY
    npx wrangler secret put VAPID_PRIVATE_JWK
    ```
-5. Deploy Worker + 1-minute Cron Trigger:
+4. Deploy Worker + 1-minute Cron Trigger:
    ```bash
    npx wrangler deploy
    ```
-6. Copy your deployed `https://zashflow-push-worker.<subdomain>.workers.dev` URL into ZashFlow → **Schedule → Atur Push Latar → Aktifkan Push Latar**.
+5. Verify health at `GET https://zashflow-push-worker.<subdomain>.workers.dev/health`.

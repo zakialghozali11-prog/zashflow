@@ -88,7 +88,7 @@ export function buildHighPriorityFcmMessage({ token, title, body, data = {}, sil
   const aps = {
     alert: {
       title: String(title || 'ZashFlow'),
-      body: String(body || '')
+      body: String(body || 'Scheduled reminder.')
     },
     sound: silent ? '' : 'default',
     'interruption-level': 'time-sensitive',
@@ -101,7 +101,7 @@ export function buildHighPriorityFcmMessage({ token, title, body, data = {}, sil
       token: String(token),
       notification: {
         title: String(title || 'ZashFlow'),
-        body: String(body || '')
+        body: String(body || 'Scheduled reminder.')
       },
       data: strData,
       android: {
@@ -135,7 +135,7 @@ export async function sendFcmV1Push({
   fetchImpl = fetch
 }) {
   if (!isFcmConfigured(env)) {
-    return { ok: false, status: 503, unregistered: false, error: 'FCM HTTP v1 secrets belum dikonfigurasi' };
+    return { ok: false, status: 503, unregistered: false, error: 'FCM HTTP v1 secrets are not configured' };
   }
   const accessToken = await getGoogleAccessToken({
     clientEmail: env.FIREBASE_CLIENT_EMAIL,

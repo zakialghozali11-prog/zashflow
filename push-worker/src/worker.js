@@ -3,7 +3,7 @@ import { sendWebPush } from './webpush.js';
 import { isFcmConfigured, sendFcmV1Push } from './fcm.js';
 
 const WD_MAP = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
-const DAYS_ID = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const DAYS_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export function jktNowInfo(nowDate = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -146,14 +146,12 @@ function matchScheduleEvents(rec, jkt) {
     }
     if (!kind) continue;
 
-    const safeId = String(it.id || it.title).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'les';
+    const safeId = String(it.id || it.title).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'session';
     const left = Math.max(1, win.startMin - nowMin);
-    const title = kind === 'pre'
-      ? `Pengingat ${it.title} · ${left} menit lagi`
-      : `Waktunya ${it.title} Sekarang`;
+    const title = String(it.title || 'Reminder').trim();
     const body = kind === 'pre'
-      ? `${DAYS_ID[dayIdx]} · ${it.time} · ${userName}`
-      : `Dimulai sekarang · ${DAYS_ID[dayIdx]} · ${it.time} · ${userName}`;
+      ? `${it.time} · in ${left} min`
+      : String(it.time || `${DAYS_EN[dayIdx]}`).trim();
 
     events.push({
       safeId,
@@ -329,12 +327,12 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/api/devices/register') {
       let body;
-      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+      try { body = await req.json(); } catch { return jsonRes({ error: 'Invalid JSON payload' }, 400, req, env); }
 
       const fcmToken = String(body?.fcmToken || '').trim();
       const platform = String(body?.platform || '').toLowerCase();
       if (fcmToken.length < 20 || (platform !== 'android' && platform !== 'ios')) {
-        return jsonRes({ error: 'fcmToken dan platform (android/ios) wajib valid' }, 400, req, env);
+        return jsonRes({ error: 'Valid fcmToken and platform (android/ios) are required' }, 400, req, env);
       }
 
       const userId = body?.userId === 'niza' ? 'niza' : 'zaki';
@@ -365,15 +363,15 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/api/notifications/send') {
       if (!isFcmConfigured(env)) {
-        return jsonRes({ error: 'FCM HTTP v1 secrets (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) belum dikonfigurasi' }, 503, req, env);
+        return jsonRes({ error: 'FCM HTTP v1 secrets (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) are not configured' }, 503, req, env);
       }
       let body;
-      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+      try { body = await req.json(); } catch { return jsonRes({ error: 'Invalid JSON payload' }, 400, req, env); }
 
       const title = String(body?.title || '').trim().slice(0, 120);
       const messageBody = String(body?.body || '').trim().slice(0, 300);
       if (!title || !messageBody) {
-        return jsonRes({ error: 'title dan body wajib diisi' }, 400, req, env);
+        return jsonRes({ error: 'title and body are required' }, 400, req, env);
       }
 
       const targets = await resolveTargetFcmTokens(env, {
@@ -381,7 +379,7 @@ export default {
         userId: body?.userId
       });
       if (!targets.length) {
-        return jsonRes({ error: 'Tidak ada token perangkat terdaftar untuk target tersebut' }, 404, req, env);
+        return jsonRes({ error: 'No registered device token found for target' }, 404, req, env);
       }
 
       const results = [];
@@ -409,26 +407,25 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/api/notifications/test') {
       if (!isFcmConfigured(env)) {
-        return jsonRes({ error: 'FCM HTTP v1 secrets belum dikonfigurasi di Cloudflare Worker' }, 503, req, env);
+        return jsonRes({ error: 'FCM HTTP v1 secrets are not configured on Cloudflare Worker' }, 503, req, env);
       }
       let body;
-      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+      try { body = await req.json(); } catch { return jsonRes({ error: 'Invalid JSON payload' }, 400, req, env); }
 
       const targets = await resolveTargetFcmTokens(env, {
         fcmToken: body?.fcmToken,
         userId: body?.userId
       });
       if (!targets.length) {
-        return jsonRes({ error: 'fcmToken atau userId terdaftar wajib diisi' }, 400, req, env);
+        return jsonRes({ error: 'Valid fcmToken or registered userId is required' }, 400, req, env);
       }
 
       const delayMs = Math.max(0, Math.min(Number(body?.delayMs) || 0, 5000));
       if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
 
       const userId = body?.userId === 'niza' ? 'niza' : 'zaki';
-      const userName = userId === 'niza' ? 'Niza' : 'Zaki';
-      const title = String(body?.title || 'Tes Notifikasi Melayang · ZashFlow').slice(0, 120);
-      const messageBody = String(body?.body || `Halo ${userName}! Push FCM prioritas tinggi aktif dan siap melayang.`).slice(0, 300);
+      const title = String(body?.title || 'ZashFlow').slice(0, 120);
+      const messageBody = String(body?.body || 'Floating notifications are active.').slice(0, 300);
 
       const results = [];
       for (const t of targets) {
@@ -453,18 +450,18 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/vapid-public-key') {
       if (!env.VAPID_PUBLIC_KEY) {
-        return jsonRes({ error: 'VAPID_PUBLIC_KEY belum dikonfigurasi di server worker' }, 503, req, env);
+        return jsonRes({ error: 'VAPID_PUBLIC_KEY is not configured on Worker' }, 503, req, env);
       }
       return jsonRes({ publicKey: env.VAPID_PUBLIC_KEY }, 200, req, env);
     }
 
     if (req.method === 'POST' && url.pathname === '/subscribe') {
       let body;
-      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+      try { body = await req.json(); } catch { return jsonRes({ error: 'Invalid JSON payload' }, 400, req, env); }
       const subscription = validateSubscription(body?.subscription);
       const schedule = sanitizeSchedulePayload(body?.schedule);
       if (!subscription || !schedule) {
-        return jsonRes({ error: 'Data subscription atau jadwal tidak valid' }, 400, req, env);
+        return jsonRes({ error: 'Invalid subscription or schedule payload' }, 400, req, env);
       }
       const subHash = await sha256Hex(subscription.endpoint);
       const deviceId = typeof body?.deviceId === 'string' && /^[a-zA-Z0-9_-]{6,64}$/.test(body.deviceId) ? body.deviceId : '';
@@ -499,9 +496,9 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/unsubscribe') {
       let body;
-      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+      try { body = await req.json(); } catch { return jsonRes({ error: 'Invalid JSON payload' }, 400, req, env); }
       const endpoint = String(body?.endpoint || body?.subscription?.endpoint || '').trim();
-      if (!endpoint) return jsonRes({ error: 'Endpoint wajib diisi' }, 400, req, env);
+      if (!endpoint) return jsonRes({ error: 'Endpoint is required' }, 400, req, env);
       const subHash = await sha256Hex(endpoint);
       try {
         const raw = await env.ZASHFLOW_PUSH_KV.get(`sub:${subHash}`);
@@ -517,24 +514,23 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/test') {
       if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) {
-        return jsonRes({ error: 'VAPID keys belum dikonfigurasi' }, 503, req, env);
+        return jsonRes({ error: 'VAPID keys are not configured' }, 503, req, env);
       }
       let body;
-      try { body = await req.json(); } catch { return jsonRes({ error: 'JSON tidak valid' }, 400, req, env); }
+      try { body = await req.json(); } catch { return jsonRes({ error: 'Invalid JSON payload' }, 400, req, env); }
       const subscription = validateSubscription(body?.subscription);
-      if (!subscription) return jsonRes({ error: 'Subscription tidak valid' }, 400, req, env);
+      if (!subscription) return jsonRes({ error: 'Invalid subscription payload' }, 400, req, env);
       const delayMs = Math.max(0, Math.min(Number(body?.delayMs) || 0, 5000));
       if (delayMs > 0) await new Promise((r) => setTimeout(r, delayMs));
       const user = body?.user === 'niza' ? 'niza' : 'zaki';
-      const userName = String(body?.userName || (user === 'niza' ? 'Niza' : 'Zaki')).slice(0, 30);
       const customTitle = typeof body?.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 90) : '';
       const customBody = typeof body?.body === 'string' && body.body.trim() ? body.body.trim().slice(0, 200) : '';
       const customTag = typeof body?.tag === 'string' && body.tag.trim() ? body.tag.trim().slice(0, 90) : '';
       const res = await sendWebPush({
         subscription,
         payload: {
-          title: customTitle || 'Pengingat Les · 15 menit lagi',
-          body: customBody || `Pengingat jadwal Les ${userName} aktif.`,
+          title: customTitle || 'ZashFlow',
+          body: customBody || 'Floating notifications are active.',
           tag: customTag || `zashflow-sched-test-${user}`,
           silent: body?.silent === true,
           user,

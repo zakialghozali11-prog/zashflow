@@ -1,6 +1,6 @@
 /* =========================================================
    ZashFlow — Liquid Glass Design System
-   Mode Terang (default) & Mode Gelap (Deep Ocean Blue)
+   Light Mode (default) & Dark Mode (Deep Ocean Blue)
    ========================================================= */
 
 :root {
@@ -1380,10 +1380,10 @@ html.is-mobile .select-wrap.compact .lg-dd-btn { font-size: 13.5px; }
 .nc-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .35), transparent 50%); }
 .nc-banner .nc-ico { position: absolute; right: -16px; top: -16px; width: 120px; height: 120px; color: rgba(255, 255, 255, .22); }
 .nc-banner .nc-ico .ico { width: 100%; height: 100%; stroke-width: 1.4; }
-.cat-Emas { background: linear-gradient(135deg, #fde58a, #e2a92a 55%, #b07a10); }
-.cat-Saham { background: linear-gradient(135deg, #8b9bff, #5b5ff0 50%, #3730a3); }
-.cat-Kripto { background: linear-gradient(135deg, #ffc46b, #f7931a 50%, #c2410c); }
-.cat-Makro { background: linear-gradient(135deg, #6ee7d8, #0ea5b7 50%, #0b5f8a); }
+.cat-Gold { background: linear-gradient(135deg, #fde58a, #e2a92a 55%, #b07a10); }
+.cat-Stocks { background: linear-gradient(135deg, #8b9bff, #5b5ff0 50%, #3730a3); }
+.cat-Crypto { background: linear-gradient(135deg, #ffc46b, #f7931a 50%, #c2410c); }
+.cat-Macro { background: linear-gradient(135deg, #6ee7d8, #0ea5b7 50%, #0b5f8a); }
 .nc-cat { position: relative; z-index: 1; height: 26px; padding: 0 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #fff; background: rgba(255, 255, 255, .24); border: 1px solid rgba(255, 255, 255, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .nc-banner .asset-logo { position: relative; z-index: 1; }
 .nc-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }

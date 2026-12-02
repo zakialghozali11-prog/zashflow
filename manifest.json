@@ -2,8 +2,8 @@
   "id": "./index.html",
   "name": "ZashFlow",
   "short_name": "ZashFlow",
-  "description": "ZashFlow: kelola kas pribadi, tabungan emas 24K, jadwal harian, dan pantau harga pasar real-time dalam satu aplikasi Liquid Glass.",
-  "lang": "id",
+  "description": "ZashFlow: manage personal cashflow, 24K gold savings, daily schedules, and live market prices in one Liquid Glass app.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
@@ -20,23 +20,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Catat Arus Kas",
-      "short_name": "Kas",
-      "description": "Catat pemasukan atau pengeluaran",
+      "name": "Log Cashflow",
+      "short_name": "Cashflow",
+      "description": "Log income or expense",
       "url": "./index.html#finance",
       "icons": [{ "src": "icon-blue-any.png?v=6", "sizes": "512x512", "type": "image/png" }]
     },
     {
-      "name": "Jadwal Harian",
-      "short_name": "Jadwal",
-      "description": "Lihat jadwal harian",
+      "name": "Daily Schedule",
+      "short_name": "Schedule",
+      "description": "View daily schedule",
       "url": "./index.html#schedule",
       "icons": [{ "src": "icon-blue-any.png?v=6", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Market Watch",
-      "short_name": "Market",
-      "description": "Pantau harga pasar real-time",
+      "short_name": "Markets",
+      "description": "Track live market prices",
       "url": "./index.html#market",
       "icons": [{ "src": "icon-blue-any.png?v=6", "sizes": "512x512", "type": "image/png" }]
     }

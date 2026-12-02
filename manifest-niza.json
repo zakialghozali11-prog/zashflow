@@ -2,8 +2,8 @@
   "id": "./niza.html",
   "name": "ZashFlow Niza",
   "short_name": "ZashFlow",
-  "description": "ZashFlow versi Niza (logo pink): kelola arus kas pribadi, tabungan emas 24K, jadwal harian, dan pantau harga pasar real-time.",
-  "lang": "id",
+  "description": "ZashFlow Niza Edition: manage personal cashflow, 24K gold savings, daily schedules, and live market prices.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./niza.html#dashboard",
   "scope": "./",
@@ -20,23 +20,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Catat Arus Kas",
-      "short_name": "Kas",
-      "description": "Catat pemasukan atau pengeluaran Niza",
+      "name": "Log Cashflow",
+      "short_name": "Cashflow",
+      "description": "Log Niza income or expense",
       "url": "./niza.html#finance",
       "icons": [{ "src": "icon-pink-any.png?v=6", "sizes": "512x512", "type": "image/png" }]
     },
     {
-      "name": "Jadwal Harian",
-      "short_name": "Jadwal",
-      "description": "Lihat jadwal harian Niza",
+      "name": "Daily Schedule",
+      "short_name": "Schedule",
+      "description": "View Niza daily schedule",
       "url": "./niza.html#schedule",
       "icons": [{ "src": "icon-pink-any.png?v=6", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Market Watch",
-      "short_name": "Market",
-      "description": "Pantau harga pasar real-time",
+      "short_name": "Markets",
+      "description": "Track live market prices",
       "url": "./niza.html#market",
       "icons": [{ "src": "icon-pink-any.png?v=6", "sizes": "512x512", "type": "image/png" }]
     }
