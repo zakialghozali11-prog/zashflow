@@ -2252,7 +2252,38 @@
   }
   const parseLesRange = parseScheduleWindow;
 
+  function isNativeApp() {
+    try {
+      return !!(window.ZashFlowNative && typeof window.ZashFlowNative.isNative === 'function' && window.ZashFlowNative.isNative());
+    } catch { return false; }
+  }
+  const isNativeAndroid = isNativeApp;
+
+  function syncScheduleToNative() {
+    if (!isNativeAndroid() || typeof window.ZashFlowNative.syncSchedule !== 'function') return;
+    try {
+      window.ZashFlowNative.syncSchedule(JSON.stringify({
+        user: state.user,
+        userName: USERS[state.user].name,
+        enabled: state.lesRemind,
+        leadMin: state.lesLead,
+        sound: state.lesSound,
+        schedule: state.schedule
+      }));
+    } catch { /* noop */ }
+  }
+
+  function syncThemeToNative() {
+    if (!isNativeAndroid() || typeof window.ZashFlowNative.setTheme !== 'function') return;
+    try {
+      window.ZashFlowNative.setTheme(state.theme, state.user);
+    } catch { /* noop */ }
+  }
+
   function getNotifPerm() {
+    if (isNativeAndroid() && typeof window.ZashFlowNative.getNotificationPermission === 'function') {
+      try { return String(window.ZashFlowNative.getNotificationPermission() || 'default'); } catch { /* noop */ }
+    }
     return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   }
 
@@ -2391,6 +2422,19 @@
   }
 
   async function sendLesNotification(title, body, { tag = 'zashflow-sched', kind = 'pre', osTitle = '', skipIfOpen = false } = {}) {
+    if (isNativeAndroid() && typeof window.ZashFlowNative.showNotification === 'function') {
+      if (state.lesSound) playLesChime(kind);
+      if (getNotifPerm() !== 'granted') return 'blocked';
+      const uName = USERS[state.user].name;
+      const nTitle = osTitle || `${title} • ZashFlow`;
+      const nBody = body || `Pengingat jadwal ${uName}`;
+      try {
+        const ok = window.ZashFlowNative.showNotification(nTitle, nBody, tag, !state.lesSound, state.user);
+        return ok ? 'native' : 'blocked';
+      } catch {
+        return 'blocked';
+      }
+    }
     if (getNotifPerm() !== 'granted') {
       if (state.lesSound) playLesChime(kind);
       return 'blocked';
@@ -2529,7 +2573,7 @@
     }
 
     const perm = getNotifPerm();
-    const needsStandaloneActivate = isStandalone() && perm === 'granted' && !store.get('notifActivatedStandalone', false);
+    const needsStandaloneActivate = !isNativeAndroid() && isStandalone() && perm === 'granted' && !store.get('notifActivatedStandalone', false);
     const permBtn = $('#lesPermBtn');
     if (permBtn) permBtn.hidden = !(perm === 'default' || needsStandaloneActivate);
     const permHint = $('#lesPermHint');
@@ -2636,7 +2680,7 @@
 
   let reminderWorker = null;
   function initReminderWorker() {
-    if (reminderWorker || typeof Worker !== 'function' || !/^https?:$/.test(location.protocol)) return;
+    if (isNativeApp() || reminderWorker || typeof Worker !== 'function' || !/^https?:$/.test(location.protocol)) return;
     try {
       reminderWorker = new Worker('./reminder-worker.js');
       reminderWorker.addEventListener('message', (e) => {
@@ -2710,6 +2754,10 @@
   function checkLesReminders(now = nowDate()) {
     renderLesReminderCard(now);
     updateNextSessionPill(now);
+    if (isNativeAndroid()) {
+      syncScheduleToNative();
+      return [];
+    }
     if (!state.lesRemind) {
       scheduleExactReminderTimer(now);
       return [];
@@ -2770,6 +2818,31 @@
 
   async function requestLesNotifPermission() {
     unlockLesAudio();
+    if (isNativeAndroid() && typeof window.ZashFlowNative.requestNotificationPermission === 'function') {
+      window.__onZashFlowNativePerm = async (res) => {
+        if (res === 'granted') {
+          if (!state.lesRemind) {
+            state.lesRemind = true;
+            store.set(uKey('lesRemind'), true);
+          }
+          store.set('notifActivatedStandalone', true);
+          renderLesReminderCard();
+          syncScheduleToNative();
+          const uName = USERS[state.user].name;
+          await sendLesNotification('Pengingat Jadwal Aktif', `Semua jadwal Les ${uName} siap diingatkan ${state.lesLead} menit sebelum mulai.`, {
+            tag: `zashflow-sched-enabled-${state.user}`,
+            kind: 'pre',
+            osTitle: 'Pengingat Jadwal Aktif'
+          });
+          toast(`Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`, { type: 'success', timeout: 4200 });
+        } else {
+          renderLesReminderCard();
+          toast('Izinkan notifikasi agar pengingat mengambang muncul otomatis di HP.', { type: 'info', timeout: 4800 });
+        }
+      };
+      try { window.ZashFlowNative.requestNotificationPermission(); } catch { /* noop */ }
+      return;
+    }
     const perm = getNotifPerm();
     if (perm === 'unsupported') {
       toast('Browser ini belum mendukung notifikasi sistem mengambang. Buka lewat Chrome/Edge/PWA.', { type: 'info', timeout: 4800 });
@@ -2802,9 +2875,9 @@
           osTitle: 'Pengingat Jadwal Aktif'
         });
         autoEnableBackgroundPush();
-        toast((via === 'sw' || via === 'web' || via === 'push')
+        toast((via === 'sw' || via === 'web' || via === 'push' || via === 'native')
           ? `Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`
-          : 'Izin aktif, namun browser memblokir notifikasi sistem di mode ini. Buka lewat HTTPS/localhost atau muat ulang halaman.', { type: (via === 'sw' || via === 'web' || via === 'push') ? 'success' : 'info', timeout: 5200 });
+          : 'Izin aktif, namun browser memblokir notifikasi sistem di mode ini. Buka lewat HTTPS/localhost atau muat ulang halaman.', { type: (via === 'sw' || via === 'web' || via === 'push' || via === 'native') ? 'success' : 'info', timeout: 5200 });
       } else {
         renderLesReminderCard();
         toast('Izinkan notifikasi browser agar pengingat mengambang bisa muncul di tab & aplikasi mana pun.', { type: 'info', timeout: 4800 });
@@ -2821,6 +2894,10 @@
     testNotifBusy = true;
     try {
       unlockLesAudio();
+      if (isNativeAndroid() && getNotifPerm() !== 'granted') {
+        requestLesNotifPermission();
+        return;
+      }
       if (getNotifPerm() === 'default' && typeof Notification?.requestPermission === 'function') {
         try {
           await Notification.requestPermission();
@@ -2843,9 +2920,9 @@
         kind: 'pre',
         osTitle
       });
-      autoEnableBackgroundPush();
+      if (!isNativeAndroid()) autoEnableBackgroundPush();
 
-      if (via === 'sw' || via === 'web' || via === 'push') {
+      if (via === 'sw' || via === 'web' || via === 'push' || via === 'native') {
         if (isStandalone()) {
           store.set('notifActivatedStandalone', true);
           renderLesReminderCard();
@@ -2910,7 +2987,7 @@
     });
     $('#lesPermBtn')?.addEventListener('click', () => { requestLesNotifPermission(); });
     $('#lesTestBtn')?.addEventListener('click', () => { triggerTestLesNotif(); });
-    if (isStandalone() && state.lesRemind && getNotifPerm() !== 'denied' && !store.get('pwaOsPermSyncedV2', false)) {
+    if (!isNativeAndroid() && isStandalone() && state.lesRemind && getNotifPerm() !== 'denied' && !store.get('pwaOsPermSyncedV2', false)) {
       document.addEventListener('click', async (e) => {
         if (e.target?.closest?.('#lesPermBtn, #lesTestBtn')) return;
         store.set('pwaOsPermSyncedV2', true);
@@ -3164,7 +3241,7 @@
      ========================================================= */
   let deferredPrompt = null;
   function isStandalone() {
-    return (window.matchMedia && (
+    return isNativeAndroid() || (window.matchMedia && (
       window.matchMedia('(display-mode: standalone)').matches ||
       window.matchMedia('(display-mode: minimal-ui)').matches ||
       window.matchMedia('(display-mode: fullscreen)').matches ||
@@ -3437,6 +3514,7 @@
     document.documentElement.setAttribute('data-user', u.id);
     updateMetaTheme();
     updateBrandIcons();
+    syncThemeToNative();
     bind('userName', u.name);
     bind('greeting', `Halo, ${u.name}`);
     bind('avatarInitial', u.initial);
@@ -3571,11 +3649,20 @@
         sound: state.lesSound
       }
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const jsonText = JSON.stringify(payload, null, 2);
+    const filename = `zashflow-backup-${state.user}-${todayISO()}.json`;
+    if (isNativeAndroid() && typeof window.ZashFlowNative.saveBackupFile === 'function') {
+      try {
+        window.ZashFlowNative.saveBackupFile(filename, jsonText);
+        toast(`Pilih lokasi untuk menyimpan backup ${USERS[state.user].name}.`, { type: 'success' });
+        return;
+      } catch { /* fallback below */ }
+    }
+    const blob = new Blob([jsonText], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `zashflow-backup-${state.user}-${todayISO()}.json`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -3901,6 +3988,7 @@
     if (persist) store.set('theme', t);
     updateMetaTheme();
     updateBrandIcons();
+    syncThemeToNative();
     $$('.theme-btn use').forEach((u) => u.setAttribute('href', t === 'dark' ? '#i-sun' : '#i-moon'));
     $$('.theme-btn').forEach((b) => b.setAttribute('title', t === 'dark' ? 'Mode Terang' : 'Mode Gelap'));
     syncSettingsUI();
@@ -4110,28 +4198,17 @@
   }
 
   /* =========================================================
-     SPLASH
+     INSTANT LAUNCH (ZERO SPLASH SCREEN)
      ========================================================= */
   function initSplash() {
     const splash = $('#splash');
-    let done = false;
-    const finish = () => {
-      if (done) return; done = true;
-      if (splash) { splash.classList.add('out'); setTimeout(() => splash.remove(), 900); }
-      document.body.classList.remove('pre');
-      document.body.classList.add('ready');
-      const t = $('.ticker'); if (t) { t.classList.add('enter'); }
-      revealView($(`#view-${state.view}`));
-      if (state.view === 'schedule') requestAnimationFrame(() => centerActiveDayTab(false));
-      syncPills(100);
-    };
-    if (!splash) { finish(); return; }
-    splash.addEventListener('click', finish);
-    const minShow = 1050;
-    const t0 = performance.now();
-    const onLoad = () => setTimeout(finish, Math.max(200, minShow - (performance.now() - t0)));
-    if (document.readyState === 'complete') onLoad(); else window.addEventListener('load', onLoad, { once: true });
-    setTimeout(finish, 2600); // failsafe — splash tidak pernah stuck
+    if (splash) splash.remove();
+    document.body.classList.remove('pre');
+    document.body.classList.add('ready');
+    const t = $('.ticker'); if (t) { t.classList.add('enter'); }
+    revealView($(`#view-${state.view}`));
+    if (state.view === 'schedule') requestAnimationFrame(() => centerActiveDayTab(false));
+    syncPills(100);
   }
 
   /* =========================================================
@@ -4233,6 +4310,7 @@
 
   async function autoEnableBackgroundPush() {
     try {
+      if (isNativeAndroid()) return false;
       if (!state.lesRemind) return false;
       const serverUrl = getPushServerUrl();
       if (!serverUrl || getNotifPerm() !== 'granted') return false;
@@ -4263,6 +4341,10 @@
   }
 
   async function syncClockAndScheduleToSW({ skipPushServer = false } = {}) {
+    if (isNativeAndroid()) {
+      syncScheduleToNative();
+      return;
+    }
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     try {
       const pushServerUrl = getPushServerUrl();
@@ -4304,6 +4386,7 @@
     swSyncTimer = setTimeout(syncClockAndScheduleToSW, 220);
   }
   function registerSW() {
+    if (isNativeAndroid()) return;
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     const hadController = !!navigator.serviceWorker.controller;
     let reloaded = false;
@@ -4388,6 +4471,21 @@
     initSplash();
     startTicker();
     registerSW();
+    syncThemeToNative();
+    syncScheduleToNative();
+    window.__onZashFlowNativePerm = (res) => {
+      renderLesReminderCard();
+      if (res === 'granted') syncScheduleToNative();
+    };
+    window.__zashflowNavigate = (view, user) => {
+      if (user && hasOwn(USERS, user) && user !== state.user) switchUser(user, { silent: true });
+      if (view && VIEWS[view]) go(view);
+    };
+    window.__zashflowBack = () => {
+      if ($('.modal.open')) { closeAllModals(); return true; }
+      if (state.view !== 'dashboard') { go('dashboard'); return true; }
+      return false;
+    };
     syncClock();
     refreshMarket();
     const qp = installParam();

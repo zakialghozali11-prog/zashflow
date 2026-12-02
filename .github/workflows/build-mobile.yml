@@ -1,0 +1,177 @@
+name: Build ZashFlow Mobile Apps (Android APK & iOS IPA)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android APKs (Zaki & Niza)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate ZashFlow root
+        id: root
+        run: |
+          if [ -f "android/settings.gradle.kts" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "ZashFlow/android/settings.gradle.kts" ]; then
+            echo "dir=ZashFlow" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not locate android/settings.gradle.kts" >&2
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Verify signing keystore
+        run: |
+          KS="${{ steps.root.outputs.dir }}/android/app/zashflow-release.p12"
+          test -f "$KS"
+          keytool -list -keystore "$KS" -storetype PKCS12 -storepass zashflow123 >/dev/null
+
+      - name: Build signed Release APKs (Zaki Blue & Niza Pink)
+        run: |
+          gradle -p "${{ steps.root.outputs.dir }}/android" --no-daemon assembleZakiRelease assembleNizaRelease
+
+      - name: Collect APK artifacts
+        run: |
+          ROOT="${{ steps.root.outputs.dir }}"
+          mkdir -p dist-android
+          cp "$ROOT/android/app/build/outputs/apk/zaki/release/app-zaki-release.apk" dist-android/ZashFlow.apk
+          cp "$ROOT/android/app/build/outputs/apk/niza/release/app-niza-release.apk" dist-android/ZashFlow-Niza.apk
+          ls -lh dist-android/
+
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZashFlow-Android-APKs
+          path: |
+            dist-android/ZashFlow.apk
+            dist-android/ZashFlow-Niza.apk
+          retention-days: 90
+
+  build-ios:
+    name: Build iOS IPAs (Niza & Zaki)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate ZashFlow root
+        id: root
+        run: |
+          if [ -f "ios/project.yml" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "ZashFlow/ios/project.yml" ]; then
+            echo "dir=ZashFlow" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not locate ios/project.yml" >&2
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Sync web assets into ios/www
+        run: |
+          ROOT="${{ steps.root.outputs.dir }}"
+          WWW="$ROOT/ios/www"
+          rm -rf "$WWW"
+          mkdir -p "$WWW"
+          for f in \
+            index.html \
+            niza.html \
+            styles.css \
+            app.js \
+            reminder-worker.js \
+            icon.svg \
+            icon-pink.svg \
+            icon-light.svg \
+            icon-dark.svg \
+            icon-pink-light.svg \
+            icon-pink-dark.svg \
+            icon-blue.png \
+            icon-pink.png \
+            icon-blue-any.png \
+            icon-pink-any.png \
+            badge.png \
+            blank.png; do
+            cp "$ROOT/$f" "$WWW/$f"
+          done
+          ls -lh "$WWW"
+
+      - name: Generate Xcode project
+        working-directory: ${{ steps.root.outputs.dir }}/ios
+        run: xcodegen generate
+
+      - name: Build unsigned Release iOS apps (Niza Pink & Zaki Blue)
+        working-directory: ${{ steps.root.outputs.dir }}/ios
+        run: |
+          xcodebuild \
+            -project ZashFlow.xcodeproj \
+            -target ZashFlowNiza \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+          xcodebuild \
+            -project ZashFlow.xcodeproj \
+            -target ZashFlow \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Package sideload-ready IPA files
+        run: |
+          ROOT="${{ steps.root.outputs.dir }}"
+          OUT_DIR="$(pwd)/dist-ios"
+          mkdir -p "$OUT_DIR"
+
+          rm -rf pkg-niza && mkdir -p pkg-niza/Payload
+          cp -R "$ROOT/ios/build/Build/Products/Release-iphoneos/ZashFlowNiza.app" pkg-niza/Payload/
+          (cd pkg-niza && ditto -c -k --sequesterRsrc --keepParent Payload "$OUT_DIR/ZashFlow-Niza.ipa")
+
+          rm -rf pkg-zaki && mkdir -p pkg-zaki/Payload
+          cp -R "$ROOT/ios/build/Build/Products/Release-iphoneos/ZashFlow.app" pkg-zaki/Payload/
+          (cd pkg-zaki && ditto -c -k --sequesterRsrc --keepParent Payload "$OUT_DIR/ZashFlow.ipa")
+
+          ls -lh "$OUT_DIR"
+
+      - name: Upload iOS IPAs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZashFlow-iOS-IPAs
+          path: |
+            dist-ios/ZashFlow-Niza.ipa
+            dist-ios/ZashFlow.ipa
+          retention-days: 90

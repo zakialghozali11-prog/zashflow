@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zashflow-push-worker",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "persist": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ZASHFLOW_PUSH_KV",
+      "id": "919c11ff96274ca5afdac9f147876dd9"
+    }
+  ],
+  "vars": {
+    "VAPID_SUBJECT": "mailto:zakialghozali11@gmail.com",
+    "ALLOWED_ORIGIN": "*"
+  }
+}

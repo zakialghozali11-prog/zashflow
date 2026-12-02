@@ -1,0 +1,25 @@
+# Local-only Windows helper & secrets
+windows-reminder/
+push-worker/node_modules/
+push-worker/.wrangler/
+push-worker/.dev.vars
+*.env
+.env.*
+
+# Android generated build & synced web assets
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties
+android/.idea/
+
+# iOS generated Xcode project, builds & synced web assets
+ios/build/
+ios/*.xcodeproj/
+ios/www/*
+!ios/www/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db

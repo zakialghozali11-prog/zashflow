@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1NxkDzdO0TPSGRqrw3QEeJfXYhfM/h5DRvp+89LE+dY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YYJRy0evqZP00WXH52DMxwrl/Dyc+nWHQprsY3zKRak='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>ZashFlow Niza</title>
   <meta name="description" content="ZashFlow — kelola arus kas pribadi, tabungan emas 24K, jadwal harian, dan pantau harga pasar real-time.">
@@ -78,13 +78,13 @@
       var isMob = mUA || w < 1024 || (coarse && w < 1280);
       d.classList.add(isMob ? 'is-mobile' : 'is-desktop');
       d.dataset.device = isMob ? 'mobile' : 'desktop';
-      var isApp = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches)) || navigator.standalone === true || /^android-app:\/\//i.test(document.referrer || '');
+      var isApp = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches)) || navigator.standalone === true || /^android-app:\/\//i.test(document.referrer || '') || !!(window.ZashFlowNative && window.ZashFlowNative.isNative && window.ZashFlowNative.isNative());
       if (isApp) d.classList.add('is-standalone');
       d.classList.add('js');
     })();
   </script>
 </head>
-<body class="pre">
+<body class="ready">
 
   <!-- ===================== SVG SPRITE ===================== -->
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -145,20 +145,6 @@
     <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
     <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
   </svg>
-
-  <!-- ===================== SPLASH ===================== -->
-  <div id="splash" class="splash" role="status" aria-label="Memuat ZashFlow">
-    <div class="splash-orb orb-a"></div>
-    <div class="splash-orb orb-b"></div>
-    <div class="splash-card">
-      <span class="splash-sweep" aria-hidden="true"></span>
-      <div class="splash-emblem"><img src="icon-pink-light.svg?v=1" data-brand-logo alt="" width="88" height="88"></div>
-      <h1 class="splash-title">Zash<span>Flow</span></h1>
-      <p class="splash-tag">Keuangan · Emas 24K · Jadwal · Market</p>
-      <div class="splash-progress"><span></span></div>
-    </div>
-    <p class="splash-skip">Ketuk untuk melewati</p>
-  </div>
 
   <!-- Liquid Silk & Caustic Refraction Background -->
   <div class="bg-scene" aria-hidden="true">
