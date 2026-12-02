@@ -21,6 +21,7 @@ targets:
   ZashFlowNiza:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       - path: Sources
       - path: Resources/Assets.xcassets
@@ -38,6 +39,7 @@ targets:
   ZashFlow:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       - path: Sources
       - path: Resources/Assets.xcassets
