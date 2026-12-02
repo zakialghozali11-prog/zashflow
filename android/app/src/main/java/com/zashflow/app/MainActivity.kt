@@ -358,8 +358,14 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("Aktifkan Notifikasi Mengambang")
-            .setMessage("HP Xiaomi/POCO mematikan popup mengambang secara bawaan untuk aplikasi baru. Ketuk tombol di bawah untuk langsung menyalakan sakelar 'Floating notifications'.")
+            .setMessage("HP Xiaomi/POCO mematikan popup mengambang secara bawaan untuk aplikasi baru. Ketuk tombol di bawah untuk langsung membuka pengaturan notifikasi dan menyalakan 'Floating notifications'.")
             .setPositiveButton("Aktifkan (1 Ketuk)") { _, _ ->
+                if (pageLoaded) {
+                    webView.evaluateJavascript(
+                        "if (typeof window.__onZashFlowXiaomiFloatOpened === 'function') { window.__onZashFlowXiaomiFloatOpened(); }",
+                        null
+                    )
+                }
                 NotificationHelper.openFloatingChannelSettings(this, silent = false)
             }
             .setNegativeButton("Nanti", null)

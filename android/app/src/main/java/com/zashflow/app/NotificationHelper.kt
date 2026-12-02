@@ -190,6 +190,8 @@ object NotificationHelper {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setGroup("zf_alert_$notifId")
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_ALL)
             .setAutoCancel(true)
             .setOnlyAlertOnce(false)
             .setContentIntent(openPending)
@@ -203,7 +205,9 @@ object NotificationHelper {
         }
 
         return try {
-            NotificationManagerCompat.from(context).notify(notifId, builder.build())
+            val nm = NotificationManagerCompat.from(context)
+            nm.cancel(notifId)
+            nm.notify(notifId, builder.build())
             true
         } catch (_: SecurityException) {
             false

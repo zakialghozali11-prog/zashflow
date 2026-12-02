@@ -2573,9 +2573,15 @@
     }
 
     const perm = getNotifPerm();
+    const isXiaomiNative = isNativeApp() && typeof window.ZashFlowNative?.isXiaomiDevice === 'function' && !!window.ZashFlowNative.isXiaomiDevice();
+    const needsXiaomiFloat = isXiaomiNative && perm === 'granted' && !store.get('xiaomiFloatConfirmed', false);
     const needsStandaloneActivate = !isNativeAndroid() && isStandalone() && perm === 'granted' && !store.get('notifActivatedStandalone', false);
     const permBtn = $('#lesPermBtn');
-    if (permBtn) permBtn.hidden = !(perm === 'default' || needsStandaloneActivate);
+    if (permBtn) {
+      permBtn.hidden = !(perm === 'default' || needsStandaloneActivate || needsXiaomiFloat);
+      const lbl = permBtn.querySelector('span');
+      if (lbl) lbl.textContent = needsXiaomiFloat ? 'Atur Floating' : 'Aktifkan Notif';
+    }
     const permHint = $('#lesPermHint');
     if (permHint) {
       if (state.lesRemind && perm === 'denied') {
@@ -2818,6 +2824,14 @@
 
   async function requestLesNotifPermission() {
     unlockLesAudio();
+    const isXiaomiNative = isNativeApp() && typeof window.ZashFlowNative?.isXiaomiDevice === 'function' && !!window.ZashFlowNative.isXiaomiDevice();
+    if (isXiaomiNative && getNotifPerm() === 'granted' && typeof window.ZashFlowNative?.openFloatingSettings === 'function') {
+      store.set('xiaomiFloatConfirmed', true);
+      renderLesReminderCard();
+      try { window.ZashFlowNative.openFloatingSettings(); } catch { /* noop */ }
+      toast('Nyalakan sakelar "Floating notifications" lalu kembali ke ZashFlow.', { type: 'info', timeout: 5200 });
+      return;
+    }
     if (isNativeAndroid() && typeof window.ZashFlowNative.requestNotificationPermission === 'function') {
       window.__onZashFlowNativePerm = async (res) => {
         if (res === 'granted') {
@@ -2875,9 +2889,13 @@
           osTitle: 'Pengingat Jadwal Aktif'
         });
         autoEnableBackgroundPush();
+        const isAndroidWeb = /Android/i.test(navigator.userAgent || '');
+        const okMsg = isAndroidWeb
+          ? `Izin notifikasi Web aktif! Di HP Xiaomi/HyperOS, pastikan juga "Floating notifications" aktif di Pengaturan notifikasi (General).`
+          : `Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`;
         toast((via === 'sw' || via === 'web' || via === 'push' || via === 'native')
-          ? `Notifikasi mengambang otomatis aktif${state.lesSound ? ' dengan chime halus' : ' (senyap)'}!`
-          : 'Izin aktif, namun browser memblokir notifikasi sistem di mode ini. Buka lewat HTTPS/localhost atau muat ulang halaman.', { type: (via === 'sw' || via === 'web' || via === 'push' || via === 'native') ? 'success' : 'info', timeout: 5200 });
+          ? okMsg
+          : 'Izin aktif, namun browser memblokir notifikasi sistem di mode ini. Buka lewat HTTPS/localhost atau muat ulang halaman.', { type: (via === 'sw' || via === 'web' || via === 'push' || via === 'native') ? 'success' : 'info', timeout: isAndroidWeb ? 6400 : 5200 });
       } else {
         renderLesReminderCard();
         toast('Izinkan notifikasi browser agar pengingat mengambang bisa muncul di tab & aplikasi mana pun.', { type: 'info', timeout: 4800 });
@@ -4489,6 +4507,10 @@
     window.__onZashFlowNativePerm = (res) => {
       renderLesReminderCard();
       if (res === 'granted') syncScheduleToNative();
+    };
+    window.__onZashFlowXiaomiFloatOpened = () => {
+      store.set('xiaomiFloatConfirmed', true);
+      renderLesReminderCard();
     };
     window.__zashflowNavigate = (view, user) => {
       if (user && hasOwn(USERS, user) && user !== state.user) switchUser(user, { silent: true });
