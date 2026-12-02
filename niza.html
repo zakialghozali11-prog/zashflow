@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VKcDtBfa6FkFamFNXDZn8POqSNCd4sCPbnsMN3EV5vY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.gold-api.com https://api.coingecko.com https://open.er-api.com https://api.binance.com https://data-api.binance.vision https://scanner.tradingview.com https://query1.finance.yahoo.com https://query2.finance.yahoo.com https://*.workers.dev https://*.pages.dev https://*.vercel.app http://127.0.0.1:* http://localhost:*; worker-src 'self'; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>ZashFlow Niza</title>
-  <meta name="description" content="ZashFlow — manage personal cashflow, 24K gold savings, daily schedules, and live market prices.">
+  <meta name="description" content="ZashFlow — manage personal cash flow, 24K gold savings, daily schedules, and live market prices.">
   <meta name="theme-color" content="#ffffff" id="metaTheme">
   <meta name="color-scheme" content="only light" id="metaColorScheme">
   <meta name="application-name" content="ZashFlow">
@@ -262,7 +262,7 @@
       <div class="sb-quick" aria-label="Shortcuts">
         <div class="sb-quick-head">
           <span class="sb-quick-title">SHORTCUTS</span>
-          <button class="sb-quick-add ripple" type="button" data-go="finance" data-scroll="financeForm" title="Log cashflow" aria-label="Log cashflow">
+          <button class="sb-quick-add ripple" type="button" data-go="finance" data-scroll="financeForm" title="Log cash flow" aria-label="Log cash flow">
             <svg class="ico"><use href="#i-plus"/></svg>
           </button>
         </div>
@@ -350,7 +350,7 @@
             <span class="hw-orb" aria-hidden="true"></span>
             <span class="hw-shine" aria-hidden="true"></span>
             <div class="hw-top">
-              <span class="hw-label"><svg class="ico"><use href="#i-wallet"/></svg><span>Total Wealth <span data-bind="userName">Zaki</span></span></span>
+              <span class="hw-label"><svg class="ico"><use href="#i-wallet"/></svg><span><span data-bind="userName">Zaki</span>'s Total Wealth</span></span>
               <span class="hw-chip" data-bind="ratioText">0% Saved</span>
             </div>
             <div class="hw-total" data-bind="total">Rp 0</div>
@@ -374,7 +374,7 @@
           <div class="stat-grid desktop-only">
             <article class="card stat stat-hero reveal">
               <span class="hw-orb" aria-hidden="true"></span>
-              <div class="stat-head"><span class="stat-ico"><svg class="ico"><use href="#i-wallet"/></svg></span><span>Total Wealth <span data-bind="userName">Zaki</span></span></div>
+              <div class="stat-head"><span class="stat-ico"><svg class="ico"><use href="#i-wallet"/></svg></span><span><span data-bind="userName">Zaki</span>'s Total Wealth</span></div>
               <div class="stat-value" data-bind="total">Rp 0</div>
               <div class="stat-sub" data-bind="totalSub">Cash Rp 0 + Gold Rp 0</div>
             </article>
@@ -411,7 +411,7 @@
           <div class="dash-grid">
             <article class="card reveal" id="flowPanel">
               <header class="card-head">
-                <div><h3>Income vs Expenses</h3><p>Real-time cashflow &amp; gold asset chart</p></div>
+                <div><h3>Income vs Expenses</h3><p>Real-time cash flow &amp; gold asset chart</p></div>
                 <span class="badge badge-red" id="ratioBadge" data-bind="ratioText">0% Saved</span>
               </header>
               <div class="flow-figures">
@@ -437,7 +437,7 @@
 
           <article class="card reveal" id="marketPanel">
             <header class="card-head">
-              <div><h3>Key Markets</h3><p class="live-label" data-bind="lastUpdate">Loading prices…</p></div>
+              <div><h3>Market</h3><p class="live-label" data-bind="lastUpdate">Loading prices…</p></div>
               <div class="head-actions">
                 <button class="btn btn-ghost btn-sm refresh-btn ripple" type="button"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 <button class="btn btn-primary btn-sm ripple" data-go="market"><span>Market Watch</span><svg class="ico"><use href="#i-arrow-right"/></svg></button>
@@ -478,7 +478,7 @@
           <div class="fin-grid">
             <article class="card reveal" id="financeForm">
               <header class="card-head">
-                <div><h3>Log Cashflow <span data-bind="userName">Zaki</span></h3><p data-bind="txSub">Zaki income or expense</p></div>
+                <div><h3>Log Cash Flow <span data-bind="userName">Zaki</span></h3><p data-bind="txSub">Zaki income or expense</p></div>
                 <span class="head-ico"><svg class="ico"><use href="#i-pen"/></svg></span>
               </header>
               <form id="txForm" class="form" autocomplete="off" novalidate>
@@ -522,7 +522,7 @@
 
             <article class="card reveal" id="txHistory">
               <header class="card-head">
-                <div><h3>Cashflow History</h3><p data-bind="txCount">2 transactions</p></div>
+                <div><h3>Cash Flow History</h3><p data-bind="txCount">2 transactions</p></div>
                 <div class="pills sm" id="txFilter" role="tablist">
                   <button class="active" data-f="all">All</button>
                   <button data-f="in">In</button>
@@ -635,7 +635,7 @@
 
           <article class="card reveal" id="finMarketPanel">
             <header class="card-head">
-              <div><h3>Key Markets</h3><p class="live-label" data-bind="lastUpdate">Loading prices…</p></div>
+              <div><h3>Market</h3><p class="live-label" data-bind="lastUpdate">Loading prices…</p></div>
               <div class="head-actions">
                 <button class="btn btn-ghost btn-sm refresh-btn ripple" type="button"><svg class="ico"><use href="#i-refresh"/></svg><span>Refresh</span></button>
                 <button class="btn btn-primary btn-sm ripple" data-go="market"><span>Market Watch</span><svg class="ico"><use href="#i-arrow-right"/></svg></button>
@@ -708,7 +708,7 @@
                   <span class="field-label">Type</span>
                   <span class="select-wrap"><select id="sType" class="input">
                     <option value="subject">Subject</option>
-                    <option value="les">Tutoring</option>
+                    <option value="les">Lesson</option>
                     <option value="ppa">PPA</option>
                     <option value="vibe">Daily Routine</option>
                     <option value="custom">Other Activity</option>
@@ -997,7 +997,7 @@
           <span class="field-label">Type</span>
           <span class="select-wrap"><select id="esType" class="input">
             <option value="subject">Subject</option>
-            <option value="les">Tutoring</option>
+            <option value="les">Lesson</option>
             <option value="ppa">PPA</option>
             <option value="vibe">Daily Routine</option>
             <option value="custom">Other Activity</option>

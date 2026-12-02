@@ -1,6 +1,6 @@
 /* =========================================================
    ZashFlow — app.js
-   Multi-User Profiles • Cashflow • 24K Gold • Daily Schedule •
+   Multi-User Profiles • Cash Flow • 24K Gold • Daily Schedule •
    Live 12-Asset Market Watch • Market News • Native & Web
    ========================================================= */
 (() => {
@@ -137,7 +137,7 @@
   const TYPE_META = {
     subject: { label: 'Subject', icon: 'book' },
     ppa: { label: 'PPA', icon: 'users' },
-    les: { label: 'Tutoring', icon: 'pen' },
+    les: { label: 'Lesson', icon: 'pen' },
     vibe: { label: 'Daily Routine', icon: 'code' },
     custom: { label: 'Activity', icon: 'target' }
   };
@@ -147,8 +147,8 @@
   };
   const VIEWS = {
     dashboard: { title: 'Dashboard', sub: 'Wealth summary, daily schedule & live markets' },
-    finance: { title: 'Finance & Gold Savings', sub: 'Personal cashflow & 24K gold savings' },
-    schedule: { title: 'Daily Schedule', sub: 'Subjects, PPA, tutoring & daily routine' },
+    finance: { title: 'Finance & Gold Savings', sub: 'Personal cash flow & 24K gold savings' },
+    schedule: { title: 'Daily Schedule', sub: 'Subjects, PPA, lessons & daily routine' },
     market: { title: 'Market Watch', sub: 'Live real-time prices for 12 assets' },
     news: { title: 'Market News', sub: 'Gold, stocks, crypto & macro insights' },
     settings: { title: 'Settings', sub: 'Liquid Glass appearance, profiles, markets & data backup' }
@@ -242,7 +242,7 @@
     const S = (t) => ({ id: uid(), title: t, type: 'subject' });
     const V = () => ({ id: uid(), title: 'Vibe Coding', type: 'vibe' });
     const P = (time) => ({ id: uid(), title: 'PPA', type: 'ppa', time });
-    const L = (time, title = 'Tutoring') => ({ id: uid(), title, type: 'les', time });
+    const L = (time, title = 'Lesson') => ({ id: uid(), title, type: 'les', time });
     if (u === 'niza') {
       return [
         [S('English'), S('Religion'), S('Indonesian'), L('18:00 – 19:30 WIB')],
@@ -339,6 +339,11 @@
       return d;
     }
     if (s) {
+      let migrated = false;
+      s.forEach((day) => day.forEach((x) => {
+        if (/tutoring/i.test(String(x.title || ''))) { x.title = String(x.title).replace(/tutoring/gi, 'Lesson'); migrated = true; }
+      }));
+      if (migrated) store.set(k, s);
       if (u === 'niza' && !store.get('u:niza:lesNgajiV1', 0)) {
         if (!s[5].some((x) => /quran|ngaji/i.test(x.title))) {
           s[5].push({ id: uid(), title: 'Quran Study', type: 'les', time: '13:00 – 14:30 WIB' });
@@ -1736,7 +1741,7 @@
      DAILY SCHEDULE
      ========================================================= */
   const isPpaItem = (it) => !!it && (it.type === 'ppa' || /\bppa\b/i.test(String(it.title || '')));
-  const isLesItem = (it) => !!it && !isPpaItem(it) && (it.type === 'les' || /\b(les|tutoring|quran)\b/i.test(String(it.title || '')));
+  const isLesItem = (it) => !!it && !isPpaItem(it) && (it.type === 'les' || /\b(les|lesson|tutoring|quran)\b/i.test(String(it.title || '')));
   const isTimedReminderItem = (it) => !!it && !isPpaItem(it) && !!parseScheduleWindow(it.time);
 
   function schedItemHTML(it, i, { del = false } = {}) {
@@ -2673,9 +2678,9 @@
     } else if (next.ongoing) {
       nextEl.textContent = `${allItems.length} active sessions · In progress: ${next.item.title} (${next.item.time})`;
     } else if (next.offset === 0) {
-      nextEl.textContent = `${allItems.length} active sessions · Today ${next.item.title} (${next.item.time}) · in ${fmtDurShort(next.minsUntil)}`;
+      nextEl.textContent = `${allItems.length} active sessions · Today's ${next.item.title} (${next.item.time}) · in ${fmtDurShort(next.minsUntil)}`;
     } else if (next.offset === 1) {
-      nextEl.textContent = `${allItems.length} active sessions · Tomorrow (${DAYS[next.dayIdx]}) ${next.item.title} (${next.item.time})`;
+      nextEl.textContent = `${allItems.length} active sessions · Tomorrow's ${next.item.title} (${DAYS[next.dayIdx]}, ${next.item.time})`;
     } else {
       nextEl.textContent = `${allItems.length} active sessions · Next: ${DAYS[next.dayIdx]} ${next.item.title} (${next.item.time})`;
     }
@@ -3585,8 +3590,8 @@
   function viewMeta(v) {
     const n = USERS[state.user].name;
     if (v === 'dashboard') return { title: `${n} Dashboard`, sub: `Wealth summary, schedule & live markets for ${n}` };
-    if (v === 'finance') return { title: 'Finance & Gold Savings', sub: `Personal cashflow & 24K gold savings for ${n}` };
-    if (v === 'schedule') return { title: `${n} Schedule`, sub: state.user === 'zaki' ? 'Subjects, PPA, tutoring & vibe coding routine' : 'Subjects, PPA & tutoring schedule for Niza' };
+    if (v === 'finance') return { title: 'Finance & Gold Savings', sub: `Personal cash flow & 24K gold savings for ${n}` };
+    if (v === 'schedule') return { title: `${n} Schedule`, sub: state.user === 'zaki' ? 'Subjects, PPA, lessons & vibe coding routine' : 'Subjects, PPA & lesson schedule for Niza' };
     return VIEWS[v] || VIEWS.dashboard;
   }
   function applyProfile() {

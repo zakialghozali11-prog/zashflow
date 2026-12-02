@@ -565,10 +565,6 @@
           sound: silent ? undefined : 'default',
           smallIcon: 'ic_stat_zashflow',
           autoCancel: true,
-          schedule: {
-            at: new Date(Date.now() + 1500),
-            allowWhileIdle: true
-          },
           extra: { view: 'schedule', user, kind: 'immediate' }
         }]
       });
