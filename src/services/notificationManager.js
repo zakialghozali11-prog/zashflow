@@ -67,7 +67,10 @@
   }
 
   function pushNotifs() {
-    return plugins().PushNotifications || null;
+    // Android builds ship without google-services.json: PushNotifications.register() would crash.
+  // Local notifications only on Android.
+  if (getPlatform() === 'android') return null;
+  return plugins().PushNotifications || null;
   }
 
   function nativeSettings() {
@@ -563,7 +566,7 @@
           smallIcon: 'ic_stat_zashflow',
           autoCancel: true,
           schedule: {
-            at: new Date(Date.now() + 250),
+            at: new Date(Date.now() + 1500),
             allowWhileIdle: true
           },
           extra: { view: 'schedule', user, kind: 'immediate' }

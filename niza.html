@@ -52,8 +52,8 @@
         var sp = new URLSearchParams(location.search);
         var qp = sp.get('user') || sp.get('install');
         var rawU = localStorage.getItem('zashflow:activeUser');
-        var u = qp === 'niza' || qp === 'zaki' ? qp : (rawU ? JSON.parse(rawU) : defU);
-        if (qp === 'niza' || qp === 'zaki') localStorage.setItem('zashflow:activeUser', JSON.stringify(u));
+        var u = 'niza';
+        localStorage.setItem('zashflow:activeUser', JSON.stringify(u));
         var isNiza = u === 'niza';
         d.setAttribute('data-user', isNiza ? 'niza' : 'zaki');
         var mt = document.getElementById('metaTheme');

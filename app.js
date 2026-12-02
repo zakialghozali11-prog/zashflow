@@ -226,6 +226,7 @@
     try { const p = new URLSearchParams(location.search).get('user'); return p === 'niza' || p === 'zaki' ? p : null; } catch { return null; }
   };
   const activeUserId = () => {
+    if (isNizaPage()) { store.set('activeUser', 'niza'); return 'niza'; }
     const qp = userParam() || installParam();
     if (qp) { store.set('activeUser', qp); return qp; }
     const saved = store.get('activeUser', null);
@@ -2636,7 +2637,7 @@
     const permHint = $('#lesPermHint');
     if (permHint) {
       if (state.lesRemind && perm === 'denied') {
-        permHint.textContent = 'Notifications are blocked in your browser. Allow notifications in site settings and tap Enable Alerts.';
+        permHint.textContent = 'Notifications are blocked in your browser. Allow notifications in browser site settings, then reload this page.';
         permHint.hidden = false;
       } else {
         permHint.hidden = true;
@@ -2900,8 +2901,14 @@
           toast(state.lesSound ? 'Floating alerts enabled.' : 'Floating alerts enabled (muted).', { type: 'success', timeout: 4200 });
         } else {
           renderLesReminderCard();
-          refreshNotifSetupUI();
-          toast('Allow notifications to receive schedule reminders.', { type: 'info', timeout: 4800 });
+          let denied = false;
+          try { denied = (await m.checkReadiness?.())?.permissionStatus === 'denied'; } catch { /* noop */ }
+          if (denied) {
+            try { await m.openFloatingNotificationSettings?.(); } catch { /* noop */ }
+            toast('Notifications are blocked. Allow them in system settings.', { type: 'warn', timeout: 5200 });
+          } else {
+            toast('Allow notifications to receive schedule reminders.', { type: 'info', timeout: 4800 });
+          }
         }
         return;
       }
@@ -2913,7 +2920,7 @@
       return;
     }
     if (perm === 'denied') {
-      toast('Notifications are blocked. Enable them in browser site settings.', { type: 'warn', timeout: 5200 });
+      toast('Notifications are blocked. Allow them in browser site settings and reload.', { type: 'warn', timeout: 5200 });
       renderLesReminderCard();
       return;
     }
@@ -2986,7 +2993,7 @@
         }
         toast('Test alert sent.', { type: 'success', timeout: 3600 });
       } else if (getNotifPerm() === 'default') {
-        toast('Tap Enable Alerts and allow notifications first.', { type: 'info', timeout: 5200 });
+        toast('Allow notifications when your browser asks, then try again.', { type: 'info', timeout: 5200 });
       } else if (getNotifPerm() === 'denied') {
         toast('Notifications are blocked in browser site settings.', { type: 'warn', timeout: 5400 });
       } else {
@@ -3352,7 +3359,7 @@
   }
 
   function openInstall(targetUser) {
-    const want = targetUser === 'niza' || targetUser === 'zaki' ? targetUser : state.user;
+    const want = targetUser === 'niza' || targetUser === 'zaki' ? targetUser : (isNizaPage() ? 'niza' : 'zaki');
     installEdition = want;
     const isN = want === 'niza';
 
